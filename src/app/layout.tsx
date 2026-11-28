@@ -15,6 +15,7 @@ const serif = Instrument_Serif({
 export const metadata: Metadata = {
   title: { default: "enVision", template: "%s · enVision" },
   description: "Pin your goals, picture them, and check them off as the year unfolds.",
+  appleWebApp: { capable: true, title: "enVision", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
