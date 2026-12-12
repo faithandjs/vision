@@ -23,6 +23,8 @@ export function Logo() {
 export default function SiteHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/75 backdrop-blur-xl">
+      {/* Comes first so the account menu opens on top of it. */}
+      <SceneTrim />
       {/* Three columns so the view bar sits in the true center. */}
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-4 sm:gap-2 sm:px-6 lg:px-8">
         <div className="justify-self-start">
@@ -33,7 +35,6 @@ export default function SiteHeader({ children }: { children?: React.ReactNode })
           <UserMenu />
         </div>
       </div>
-      <SceneTrim />
     </header>
   );
 }
