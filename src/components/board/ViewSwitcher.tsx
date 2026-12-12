@@ -23,7 +23,7 @@ export default function ViewSwitcher({
   flip?: { allFlipped: boolean; onToggle: () => void };
 }) {
   return (
-    <div role="radiogroup" aria-label="Board view" className="flex items-center rounded-full border border-line bg-surface p-1">
+    <div role="radiogroup" aria-label="Board view" className="pill flex items-center border border-line bg-surface p-1">
       {options.map(({ value: v, label, Icon }) => {
         const active = v === value;
         const withFlip = active && v === "cards" && flip;
@@ -31,7 +31,7 @@ export default function ViewSwitcher({
           <div
             key={v}
             className={
-              "flex items-center rounded-full transition " + (active ? "bg-ink text-bg shadow-sm" : "text-muted")
+              "pill flex items-center transition " + (active ? "bg-ink text-bg shadow-sm" : "text-muted")
             }
           >
             <button

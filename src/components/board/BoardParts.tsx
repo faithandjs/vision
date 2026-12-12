@@ -38,7 +38,7 @@ export function SourceNotice({ source, kind = "board" }: { source: BoardSource; 
       ? [`You're looking at an example ${kind}.`, "Create your own", "/signup"]
       : ["This example is here to get you started.", "Make it yours", kind === "board" ? "/edit" : "/journal/edit"];
   return (
-    <div className="animate-rise mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-3 text-center text-sm sm:flex-row sm:gap-3 sm:rounded-full sm:border sm:border-line sm:bg-surface/70 sm:py-1.5 sm:pr-1.5 sm:pl-4 sm:text-left sm:backdrop-blur">
+    <div className="animate-rise mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-3 text-center text-sm sm:flex-row sm:gap-3 sm:pill sm:border sm:border-line sm:bg-surface/70 sm:py-1.5 sm:pr-1.5 sm:pl-4 sm:text-left sm:backdrop-blur">
       <span className="inline-flex items-center gap-1.5">
         <LuSparkles size={15} className="shrink-0 text-accent-deep" />
         {text}
@@ -52,7 +52,7 @@ export function SourceNotice({ source, kind = "board" }: { source: BoardSource; 
 
 export function DraftNotice({ href = "/edit", text = "You have an unsaved draft." }: { href?: string; text?: string }) {
   return (
-    <div className="animate-rise mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-3 text-center text-sm sm:flex-row sm:gap-3 sm:rounded-full sm:border sm:border-accent/60 sm:bg-accent/15 sm:py-1.5 sm:pr-1.5 sm:pl-4 sm:text-left">
+    <div className="animate-rise mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-3 text-center text-sm sm:flex-row sm:gap-3 sm:pill sm:border sm:border-accent/60 sm:bg-accent/15 sm:py-1.5 sm:pr-1.5 sm:pl-4 sm:text-left">
       <span className="inline-flex items-center gap-1.5">
         <LuFilePen size={15} className="shrink-0 text-accent-deep" />
         {text}

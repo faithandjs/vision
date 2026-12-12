@@ -1,5 +1,6 @@
 "use client";
 import { LuListChecks, LuRotateCcw } from "react-icons/lu";
+import { SceneSticker } from "@/components/scenes/Stickers";
 import CoverImage from "@/components/CoverImage";
 import { cardProgress } from "@/lib/board";
 import type { BoardCard } from "@/lib/types";
@@ -33,7 +34,7 @@ export default function FlipCard({
           onClick={onFlip}
           inert={flipped}
           aria-label={`${card.title}: show details`}
-          className="flip-face group overflow-hidden rounded-3xl bg-surface-muted text-left shadow-lg ring-1 shadow-black/5 ring-line"
+          className="flip-face card-front group overflow-hidden rounded-3xl bg-surface-muted text-left shadow-lg ring-1 shadow-black/5 ring-line"
         >
           <CoverImage
             src={card.image.src}
@@ -54,7 +55,7 @@ export default function FlipCard({
         {/* Back */}
         <div
           inert={!flipped}
-          className="flip-face flip-back flex flex-col overflow-hidden rounded-3xl bg-surface shadow-xl ring-1 shadow-black/10 ring-line"
+          className="flip-face flip-back card-back flex flex-col overflow-hidden rounded-3xl bg-surface shadow-xl ring-1 shadow-black/10 ring-line"
         >
           <div className="flex items-center gap-3 border-b border-line px-5 py-4">
             <CoverImage src={card.image.src} alt="" className="size-11 shrink-0 rounded-xl" />
@@ -68,6 +69,7 @@ export default function FlipCard({
           </div>
         </div>
       </div>
+      <SceneSticker index={index} className="card-sticker" />
     </div>
   );
 }

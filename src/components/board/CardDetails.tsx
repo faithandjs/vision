@@ -12,9 +12,9 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
-      className={"h-1.5 overflow-hidden rounded-full bg-surface-muted " + className}
+      className={"progress-track pill h-1.5 overflow-hidden bg-surface-muted " + className}
     >
-      <div className="h-full rounded-full bg-success transition-[width] duration-700" style={{ width: `${pct}%` }} />
+      <div className="progress-fill pill h-full bg-success transition-[width] duration-700" style={{ width: `${pct}%` }} />
     </div>
   );
 }

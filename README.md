@@ -5,7 +5,8 @@ A personal vision board. Pin a picture for each thing you're working toward this
 - **Collage view**: a masonry board of your images; click one to open its details.
 - **Cards view**: flip cards with your notes and checklists on the back, plus a "Flip all" toggle.
 - **Editor** (`/edit`): set your board's title and theme, then add, reorder and remove cards.
-- Light and dark themes, sign-in with Google or email and password, and live sync through the Firebase Realtime Database.
+- Illustrated themes (Wildflowers, Desert Mirage, Jungle Fever, Party Time, Club 2AM, Leg Day, Under the Sea, Arcade) alongside plain color palettes, each in light and dark.
+- Sign-in with Google or email and password, and live sync through the Firebase Realtime Database.
 
 Signed-out visitors see an example board. New accounts start from the same example until they save their own.
 

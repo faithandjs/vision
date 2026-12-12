@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LuArrowRight, LuCalendar, LuList, LuListChecks, LuPlus } from "react-icons/lu";
 import { DraftNotice, SourceNotice } from "@/components/board/BoardParts";
 import ViewSwitcher from "@/components/board/ViewSwitcher";
+import { SceneSticker } from "@/components/scenes/Stickers";
 import CoverImage from "@/components/CoverImage";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuth } from "@/context/AuthProvider";
@@ -73,8 +74,9 @@ export default function JournalPage() {
             ) : (
               <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {entries.map((entry, i) => (
-                  <li key={entry.id}>
+                  <li key={entry.id} className="relative">
                     <NoteCard entry={entry} index={i} onOpen={() => setOpenId(entry.id)} />
+                    <SceneSticker index={i} className="note-sticker" />
                   </li>
                 ))}
               </ol>
@@ -105,7 +107,7 @@ function NoteCard({ entry, index, onOpen }: { entry: JournalEntry; index: number
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
       className={
         "group animate-rise relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-line text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/10 " +
-        (hasImage ? "bg-surface" : "bg-accent/12")
+        (hasImage ? "bg-surface" : "bg-[color-mix(in_oklab,var(--accent)_12%,var(--bg))]")
       }
     >
       {hasImage ? (

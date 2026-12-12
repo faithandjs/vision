@@ -8,12 +8,14 @@ import { useToast } from "@/context/ToastProvider";
 import { signOut } from "@/firebase/auth";
 import AppearanceSettings from "./AppearanceSettings";
 import Avatar from "./Avatar";
+import SceneTrim from "./scenes/SceneTrim";
+import { SceneSticker } from "./scenes/Stickers";
 
 export function Logo() {
   return (
     <Link href="/" aria-label="enVision, home" className="font-display text-2xl tracking-tight">
       <span className="text-accent-deep italic">en</span>Vision
-      <span className="text-accent">.</span>
+      <SceneSticker index={0} className="logo-sticker" fallback={<span className="text-accent">.</span>} />
     </Link>
   );
 }
@@ -31,6 +33,7 @@ export default function SiteHeader({ children }: { children?: React.ReactNode })
           <UserMenu />
         </div>
       </div>
+      <SceneTrim />
     </header>
   );
 }

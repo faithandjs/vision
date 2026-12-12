@@ -1,0 +1,815 @@
+/* Scene themes: the same color tokens as the palettes in globals.css, plus a
+   display font, card shapes and motion. Artwork lives in components/scenes.
+   --sky paints behind the artwork; all text pairs meet WCAG AA on it. */
+
+/* ---------- Wildflowers ---------- */
+:root[data-palette="flowers"] {
+  --bg: #fdf4ee;
+  --surface: #fffbf7;
+  --surface-muted: #f6e2dc;
+  --ink: #3a2230;
+  --muted: #74515f;
+  --line: rgb(58 34 48 / 0.13);
+  --accent: #f48fa5;
+  --accent-ink: #3a1220;
+  --accent-deep: #a8325a;
+  --accent-on-ink: #ffb3c4;
+  --success: #4b7d3a;
+  --danger: #b23a2a;
+  --sky: linear-gradient(#fff3ee, #fdf6e4 55%, #eef5d8);
+  --display: var(--font-flowers);
+  --card-radius: 5rem 1.25rem 5rem 1.25rem;
+}
+:root.dark[data-palette="flowers"] {
+  --bg: #17152e;
+  --surface: #211e3d;
+  --surface-muted: #2f2b52;
+  --ink: #f3edff;
+  --muted: #b9b0d6;
+  --line: rgb(243 237 255 / 0.12);
+  --accent: #c79bf2;
+  --accent-ink: #1c1233;
+  --accent-deep: #d9b8fa;
+  --accent-on-ink: #7240a8;
+  --success: #8fd6a4;
+  --danger: #ff8f88;
+  --sky: linear-gradient(#17152e, #1e2346 55%, #23344a);
+}
+
+/* ---------- Desert Mirage ---------- */
+:root[data-palette="desert"] {
+  --bg: #fdebd0;
+  --surface: #fff6e6;
+  --surface-muted: #f6d9b2;
+  --ink: #3d1f12;
+  --muted: #7a4a30;
+  --line: rgb(61 31 18 / 0.15);
+  --accent: #ea8a50;
+  --accent-ink: #33160a;
+  --accent-deep: #9a3d17;
+  --accent-on-ink: #ffb688;
+  --success: #2d7568;
+  --danger: #ad2b22;
+  --sky: linear-gradient(#fdebd0, #fddfb8 60%, #f9cb9c);
+  --display: var(--font-desert);
+  --card-radius: 12rem 12rem 0.75rem 0.75rem;
+  --pill: 0.625rem;
+}
+:root.dark[data-palette="desert"] {
+  --bg: #1b1233;
+  --surface: #271a42;
+  --surface-muted: #382556;
+  --ink: #ffeedb;
+  --muted: #ceb1c3;
+  --line: rgb(255 238 219 / 0.13);
+  --accent: #f0935a;
+  --accent-ink: #220f1c;
+  --accent-deep: #ffb98a;
+  --accent-on-ink: #9a3d17;
+  --success: #6fd0bd;
+  --danger: #ff8f88;
+  --sky: linear-gradient(#150e2b, #2a1742 60%, #4a2453);
+}
+
+/* ---------- Jungle Fever ---------- */
+:root[data-palette="jungle"] {
+  --bg: #eef6da;
+  --surface: #f9fdee;
+  --surface-muted: #d8e9bc;
+  --ink: #12301d;
+  --muted: #43614a;
+  --line: rgb(18 48 29 / 0.14);
+  --accent: #f5a524;
+  --accent-ink: #2b1a00;
+  --accent-deep: #1f6b3a;
+  --accent-on-ink: #ffc766;
+  --success: #2a7d46;
+  --danger: #b0301f;
+  --sky: linear-gradient(#f1f8dc, #dff0c6 60%, #cbe5b0);
+  --display: var(--font-jungle);
+  --card-radius: 1.25rem 6rem 1.25rem 3rem;
+}
+:root.dark[data-palette="jungle"] {
+  --bg: #071710;
+  --surface: #0e2419;
+  --surface-muted: #173624;
+  --ink: #eaf8dc;
+  --muted: #a3c4a5;
+  --line: rgb(234 248 220 / 0.12);
+  --accent: #f5a524;
+  --accent-ink: #1d1200;
+  --accent-deep: #a5e07a;
+  --accent-on-ink: #1f6b3a;
+  --success: #7ed08a;
+  --danger: #ff8b78;
+  --sky: linear-gradient(#06130d, #0a2116 60%, #0f3020);
+}
+
+/* ---------- Party Time ---------- */
+:root[data-palette="party"] {
+  --bg: #fff2fa;
+  --surface: #ffffff;
+  --surface-muted: #fbdcee;
+  --ink: #351446;
+  --muted: #74507f;
+  --line: rgb(53 20 70 / 0.13);
+  --accent: #ffd23f;
+  --accent-ink: #351446;
+  --accent-deep: #b3186d;
+  --accent-on-ink: #ffd23f;
+  --success: #b3186d;
+  --danger: #b8261c;
+  --sky: linear-gradient(#fff2fa, #fff5e4 60%, #ffe9f4);
+  --display: var(--font-party);
+  --card-radius: 2rem;
+  --stripes: repeating-linear-gradient(45deg, #ff5fa2 0 14px, #fff 14px 20px, #ffd23f 20px 34px, #fff 34px 40px, #3ec9e6 40px 54px, #fff 54px 60px);
+}
+:root.dark[data-palette="party"] {
+  --bg: #1c0f31;
+  --surface: #291845;
+  --surface-muted: #3a245e;
+  --ink: #fff0fa;
+  --muted: #cbb0dc;
+  --line: rgb(255 240 250 / 0.14);
+  --accent: #ffd23f;
+  --accent-ink: #241038;
+  --accent-deep: #ff9cc8;
+  --accent-on-ink: #a3145f;
+  --success: #ff8cbf;
+  --danger: #ff958c;
+  --sky: linear-gradient(#1c0f31, #261245 60%, #32185a);
+}
+
+/* ---------- Club 2AM ---------- */
+:root[data-palette="club"] {
+  --bg: #f5efff;
+  --surface: #fdfaff;
+  --surface-muted: #e6dbfa;
+  --ink: #1d1238;
+  --muted: #5f4f86;
+  --line: rgb(29 18 56 / 0.13);
+  --accent: #ff8be0;
+  --accent-ink: #2b0a2c;
+  --accent-deep: #8a1fa8;
+  --accent-on-ink: #ff9ee6;
+  --success: #8a1fa8;
+  --danger: #b3223a;
+  --sky: linear-gradient(120deg, #f6ecff, #e2f6fc 45%, #ffe8f6 75%, #f0ecff);
+  --display: var(--font-club);
+  --card-radius: 1.5rem;
+  --neon: 0 0 0 2px #fff, 0 0 0 4px #d9a6ff, 0 12px 34px rgb(155 92 255 / 0.35);
+}
+:root.dark[data-palette="club"] {
+  --bg: #08060f;
+  --surface: #130d22;
+  --surface-muted: #221637;
+  --ink: #f7efff;
+  --muted: #b3a2d3;
+  --line: rgb(247 239 255 / 0.14);
+  --accent: #ff3fd0;
+  --accent-ink: #1a0015;
+  --accent-deep: #ff8fe4;
+  --accent-on-ink: #8a1fa8;
+  --success: #27e0ff;
+  --danger: #ff8496;
+  --sky: linear-gradient(#08060f, #120824 60%, #220a3a);
+  --neon: 0 0 0 2px #ff3fd0, 0 0 22px rgb(255 63 208 / 0.6), 0 0 60px rgb(155 92 255 / 0.35);
+}
+
+/* ---------- Leg Day ---------- */
+:root[data-palette="gym"] {
+  --bg: #efefea;
+  --surface: #fafaf7;
+  --surface-muted: #dcddd5;
+  --ink: #171817;
+  --muted: #555851;
+  --line: rgb(23 24 23 / 0.18);
+  --accent: #ffc400;
+  --accent-ink: #171817;
+  --accent-deep: #b02f0c;
+  --accent-on-ink: #ffc400;
+  --success: #c0390f;
+  --danger: #a81e1e;
+  --sky: linear-gradient(#f2f2ee, #e6e7e0);
+}
+:root.dark[data-palette="gym"] {
+  --bg: #111211;
+  --surface: #1b1d1b;
+  --surface-muted: #2a2d29;
+  --ink: #f4f6ef;
+  --muted: #aeb3a7;
+  --line: rgb(244 246 239 / 0.16);
+  --accent: #d4ff3a;
+  --accent-ink: #12150a;
+  --accent-deep: #d4ff3a;
+  --accent-on-ink: #4d6100;
+  --success: #d4ff3a;
+  --danger: #ff8570;
+  --sky: linear-gradient(#0d0e0d, #191b18);
+}
+:root[data-palette="gym"] {
+  --display: var(--font-gym);
+  --card-radius: 0.375rem;
+  --pill: 0.25rem;
+  --radius-lg: 0.2rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.5rem;
+}
+
+/* ---------- Under the Sea ---------- */
+:root[data-palette="ocean"] {
+  --bg: #e3f8f9;
+  --surface: #f6fefe;
+  --surface-muted: #c8ecef;
+  --ink: #07303f;
+  --muted: #35606d;
+  --line: rgb(7 48 63 / 0.14);
+  --accent: #ff9b7d;
+  --accent-ink: #3a1206;
+  --accent-deep: #05657a;
+  --accent-on-ink: #ffb8a2;
+  --success: #05758a;
+  --danger: #ae2c20;
+  --sky: linear-gradient(#e6fafa, #cdf1f3 60%, #a9e2e7);
+  --display: var(--font-ocean);
+  --card-radius: 3.5rem;
+}
+:root.dark[data-palette="ocean"] {
+  --bg: #06182b;
+  --surface: #0b243b;
+  --surface-muted: #12364f;
+  --ink: #e2f8fb;
+  --muted: #9bc2cf;
+  --line: rgb(226 248 251 / 0.13);
+  --accent: #ff9b7d;
+  --accent-ink: #2a0d05;
+  --accent-deep: #7de3ec;
+  --accent-on-ink: #05657a;
+  --success: #62d6e0;
+  --danger: #ff9084;
+  --sky: linear-gradient(#0a2a44, #06182b 55%, #030d1a);
+}
+
+/* ---------- Arcade ---------- */
+:root[data-palette="arcade"] {
+  --bg: #dff0ff;
+  --surface: #f9fcff;
+  --surface-muted: #c5e0f8;
+  --ink: #14143a;
+  --muted: #474d7c;
+  --line: rgb(20 20 58 / 0.2);
+  --accent: #ffd23f;
+  --accent-ink: #14143a;
+  --accent-deep: #b3144a;
+  --accent-on-ink: #ffd23f;
+  --success: #1c7a3c;
+  --danger: #b3221c;
+  --sky: linear-gradient(#e6f3ff, #d3eaff 60%, #bfe1ff);
+}
+:root.dark[data-palette="arcade"] {
+  --bg: #0c0a1f;
+  --surface: #161233;
+  --surface-muted: #251d50;
+  --ink: #f0f0ff;
+  --muted: #aeabd8;
+  --line: rgb(240 240 255 / 0.2);
+  --accent: #ffd23f;
+  --accent-ink: #14102c;
+  --accent-deep: #5fe8ff;
+  --accent-on-ink: #8f1060;
+  --success: #3ddc84;
+  --danger: #ff8593;
+  --sky: linear-gradient(#0c0a1f, #140f33 60%, #21124a);
+}
+:root[data-palette="arcade"] {
+  --display: var(--font-arcade);
+  --card-radius: 0;
+  --pill: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+}
+
+/* ---------- Backdrop ---------- */
+/* Fixed, so the sky stays put while the page scrolls. Covers the palette glow. */
+:root body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background: var(--sky, none);
+}
+.scene-art {
+  animation: sc-appear 0.7s ease-out both;
+}
+.scene-art-quiet {
+  filter: opacity(0.3);
+}
+
+/* ---------- Cards ---------- */
+.card-front {
+  border-radius: var(--card-radius, var(--radius-3xl));
+}
+.card-back {
+  border-radius: var(--radius-3xl);
+}
+.card-sticker,
+.note-sticker,
+.logo-sticker {
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1),
+    scale 0.3s;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
+}
+.card-sticker,
+.note-sticker {
+  position: absolute;
+  z-index: 10;
+  top: -0.9rem;
+  left: -0.6rem;
+  width: 3.4rem;
+  rotate: -12deg;
+}
+.note-sticker {
+  right: -0.4rem;
+  left: auto;
+  rotate: 12deg;
+}
+.logo-sticker {
+  display: inline-block;
+  width: 1.15rem;
+  margin-left: 0.2rem;
+  vertical-align: -0.05em;
+}
+/* No room beside the logo on phones. */
+@media (width < 40rem) {
+  .logo-sticker {
+    display: none;
+  }
+}
+.flip:hover .card-sticker,
+li:hover > .note-sticker,
+a:hover > .logo-sticker {
+  transform: rotate(18deg) scale(1.15);
+}
+
+/* The back of a card has its own title up there, so the sticker steps aside. */
+.flip[data-flipped="true"] .card-sticker {
+  scale: 0;
+}
+
+[data-palette="flowers"] .card-front {
+  border: 5px solid var(--surface);
+}
+[data-palette="desert"] .card-front {
+  border: 6px solid #c2502e;
+  outline: 2px dashed #f6c467;
+  outline-offset: -4px;
+}
+[data-palette="desert"] .card-sticker {
+  top: -1.6rem;
+  left: calc(50% - 1.7rem);
+  rotate: 0deg;
+}
+[data-palette="jungle"] .card-front {
+  border: 5px solid #3c8f4b;
+}
+[data-palette="party"] .card-front {
+  border: 9px solid transparent;
+  background: var(--stripes) border-box;
+}
+[data-palette="club"] .card-front,
+[data-palette="club"] .card-back {
+  box-shadow: var(--neon);
+}
+[data-palette="gym"] .card-front {
+  border: 3px solid #171817;
+  border-top: 14px solid;
+  border-image: repeating-linear-gradient(135deg, var(--accent) 0 12px, #171817 12px 24px) 14 3 3;
+}
+[data-palette="ocean"] .card-front {
+  border: 9px solid #d9a860;
+  box-shadow:
+    inset 0 0 0 3px #8a5f27,
+    0 0 0 3px #8a5f27,
+    0 14px 30px rgb(0 40 60 / 0.3);
+}
+[data-palette="arcade"] :is(.card-front, .card-back, .btn-primary, .btn-accent, .btn-outline) {
+  border: 3px solid #14143a;
+  box-shadow: 5px 5px 0 #14143a;
+}
+[data-palette="arcade"] .btn-primary {
+  box-shadow: 5px 5px 0 #ff4d6d;
+}
+.dark[data-palette="arcade"] :is(.card-front, .card-back, .btn-primary, .btn-accent, .btn-outline) {
+  border-color: #27e0ff;
+  box-shadow: 5px 5px 0 #7a3cff;
+}
+[data-palette="arcade"] :is(.btn-primary, .btn-accent, .btn-outline):active {
+  box-shadow: none;
+  translate: 5px 5px;
+}
+
+/* ---------- Type ---------- */
+/* Quotes and mantras stay in the readable serif; only headings get costumes. */
+:root[data-palette] p.font-display {
+  font-family: var(--font-serif), ui-serif, Georgia, serif;
+}
+[data-palette="flowers"] .font-display {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+[data-palette="desert"] h1.font-display {
+  font-size: clamp(2.4rem, 6vw, 4.75rem);
+  line-height: 1.12;
+}
+[data-palette="ocean"] :is(h1, h2, h3).font-display {
+  line-height: 1.45;
+}
+[data-palette="ocean"] h1.font-display {
+  font-size: clamp(2.6rem, 6.5vw, 5rem);
+}
+[data-palette="gym"] :is(h1, h2, h3).font-display {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+[data-palette="gym"] :is(.btn-primary, .btn-accent) {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-palette="party"] h1.font-display {
+  color: var(--accent-deep);
+  -webkit-text-stroke: 0.14em #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 0 #351446);
+}
+.dark[data-palette="party"] h1.font-display {
+  color: #ffd23f;
+  -webkit-text-stroke-color: #8f1d6b;
+}
+[data-palette="club"] h1.font-display {
+  text-shadow: 0 0 22px rgb(255 120 224 / 0.55);
+}
+.dark[data-palette="club"] h1.font-display {
+  color: #fff;
+  text-shadow:
+    0 0 6px #ff3fd0,
+    0 0 22px #ff3fd0,
+    0 0 60px #9b5cff;
+}
+[data-palette="arcade"] h1.font-display {
+  text-shadow: 4px 4px 0 #ffd23f;
+}
+.dark[data-palette="arcade"] h1.font-display {
+  text-shadow: 4px 4px 0 #b3144a;
+}
+
+/* ---------- Progress bars ---------- */
+:is([data-palette="party"], [data-palette="gym"], [data-palette="arcade"], [data-palette="club"], [data-palette="jungle"]) .progress-track {
+  height: 0.75rem;
+}
+[data-palette="party"] .progress-fill {
+  background: repeating-linear-gradient(45deg, #ff5fa2 0 8px, #ffd23f 8px 16px, #3ec9e6 16px 24px);
+}
+[data-palette="club"] .progress-fill {
+  background: linear-gradient(90deg, #9b5cff, #ff3fd0, #27e0ff);
+}
+[data-palette="gym"] .progress-fill {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 8px, #171817 8px 16px);
+}
+[data-palette="jungle"] .progress-fill {
+  background: repeating-linear-gradient(115deg, #2f8f4e 0 10px, #8fcf5a 10px 14px);
+}
+[data-palette="arcade"] .progress-track {
+  border: 2px solid var(--ink);
+}
+[data-palette="arcade"] .progress-fill {
+  background: repeating-linear-gradient(90deg, var(--success) 0 8px, transparent 8px 10px);
+}
+
+/* ---------- Motion ---------- */
+.sc-particle {
+  position: absolute;
+  animation: var(--kf, none) linear infinite;
+}
+.sc-fall {
+  --kf: sc-fall;
+}
+.sc-rise {
+  --kf: sc-rise;
+}
+.sc-wander {
+  animation-name: sc-wander;
+  animation-direction: alternate;
+  animation-timing-function: ease-in-out;
+}
+.sc-twinkle {
+  animation-name: sc-twinkle;
+  animation-timing-function: ease-in-out;
+}
+@keyframes sc-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-fall {
+  from {
+    transform: translate3d(0, -12vh, 0);
+  }
+  to {
+    transform: translate3d(var(--dx), 108vh, 0) rotate(var(--rot));
+  }
+}
+@keyframes sc-rise {
+  from {
+    transform: translate3d(0, 110vh, 0);
+  }
+  to {
+    transform: translate3d(var(--dx), -30vh, 0);
+  }
+}
+@keyframes sc-wander {
+  0% {
+    transform: none;
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx), -9vh, 0);
+    opacity: 0.2;
+  }
+}
+@keyframes sc-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+.sc-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sc-sway var(--sway-time, 5s) ease-in-out infinite alternate;
+}
+@keyframes sc-sway {
+  from {
+    transform: rotate(calc(var(--sway) * -1));
+  }
+  to {
+    transform: rotate(var(--sway));
+  }
+}
+.sc-rays {
+  background: repeating-linear-gradient(105deg, transparent 0 9%, var(--ray) 11% 14%, transparent 17% 24%);
+  mask-image: linear-gradient(#000, transparent 70%);
+  animation: sc-twinkle 9s ease-in-out infinite;
+}
+.sc-shooting-star {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 9rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  rotate: 24deg;
+  opacity: 0;
+  animation: sc-shoot 11s ease-in infinite 3s;
+}
+@keyframes sc-shoot {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  9%,
+  100% {
+    transform: translateX(60vw);
+    opacity: 0;
+  }
+}
+.sc-tumble {
+  position: absolute;
+  bottom: 1vh;
+  left: 0;
+  animation: sc-cross var(--cross) linear infinite;
+}
+.sc-tumble-spin {
+  animation: sc-tumble 2.6s linear infinite;
+}
+@keyframes sc-cross {
+  from {
+    transform: translateX(-12vw);
+  }
+  to {
+    transform: translateX(112vw);
+  }
+}
+@keyframes sc-tumble {
+  from {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-1.4rem) rotate(180deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sc-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-blink 6s infinite;
+}
+@keyframes sc-blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.05);
+  }
+}
+.sc-ball {
+  transform-origin: 50% 0;
+  animation: sc-sway 7s ease-in-out infinite alternate;
+  --sway: 2deg;
+}
+.sc-tile,
+.sc-bulb {
+  animation: sc-twinkle 1.8s ease-in-out infinite;
+}
+.sc-beam {
+  position: absolute;
+  top: -6vh;
+  width: 15vw;
+  height: 120vh;
+  clip-path: polygon(49% 0, 51% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  animation: sc-beam 10s ease-in-out infinite alternate;
+}
+@keyframes sc-beam {
+  from {
+    transform: rotate(-34deg);
+  }
+  to {
+    transform: rotate(34deg);
+  }
+}
+.sc-eq {
+  transform: scaleY(var(--lo));
+  transform-origin: bottom;
+  animation: sc-eq 1.4s ease-in-out infinite alternate;
+}
+@keyframes sc-eq {
+  to {
+    transform: scaleY(var(--hi));
+  }
+}
+.sc-bop {
+  animation: sc-bop 0.5s ease-in-out infinite alternate;
+}
+@keyframes sc-bop {
+  to {
+    transform: translateY(-7px);
+  }
+}
+.sc-rep {
+  animation: sc-rep 4s ease-in-out infinite;
+}
+@keyframes sc-rep {
+  0%,
+  15%,
+  100% {
+    transform: translateY(-58px);
+  }
+  55% {
+    transform: translateY(16px);
+  }
+}
+.sc-swim {
+  position: absolute;
+  left: 0;
+  animation: sc-swim linear infinite;
+}
+.sc-swim-back {
+  animation-name: sc-swim-back;
+}
+@keyframes sc-swim {
+  from {
+    transform: translateX(108vw);
+  }
+  50% {
+    transform: translate(45vw, -3vh);
+  }
+  to {
+    transform: translateX(-20vw);
+  }
+}
+@keyframes sc-swim-back {
+  from {
+    transform: translateX(-20vw) scaleX(-1);
+  }
+  50% {
+    transform: translate(50vw, 3vh) scaleX(-1);
+  }
+  to {
+    transform: translateX(108vw) scaleX(-1);
+  }
+}
+.sc-tail {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: sc-tail 0.5s ease-in-out infinite alternate;
+}
+@keyframes sc-tail {
+  to {
+    transform: scaleX(0.65);
+  }
+}
+.sc-float {
+  animation: sc-float 8s ease-in-out infinite alternate;
+}
+@keyframes sc-float {
+  to {
+    transform: translate(1.5rem, -3.5rem);
+  }
+}
+.sc-pulse {
+  transform-origin: 50% 20%;
+  animation: sc-pulse 2s ease-in-out infinite alternate;
+}
+@keyframes sc-pulse {
+  to {
+    transform: scale(0.9, 1.06);
+  }
+}
+/* Arcade moves in steps, like the real thing. */
+.sc-march {
+  animation: sc-march 6s steps(6) infinite alternate;
+}
+@keyframes sc-march {
+  to {
+    transform: translate(3rem, 2rem);
+  }
+}
+.sc-patrol {
+  animation: sc-patrol 16s steps(90) infinite alternate;
+}
+@keyframes sc-patrol {
+  from {
+    transform: translateX(6vw);
+  }
+  to {
+    transform: translateX(88vw);
+  }
+}
+.sc-laser {
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 16px;
+  background: #ffd23f;
+  animation: sc-laser 1.3s linear infinite;
+}
+@keyframes sc-laser {
+  to {
+    transform: translateY(-80vh);
+  }
+}
+.sc-cloud {
+  left: 0;
+  animation: sc-cross linear infinite;
+}
+.sc-hop {
+  animation: sc-hop 1.2s steps(5) infinite alternate;
+}
+@keyframes sc-hop {
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+/* Hold the artwork still; anything that only makes sense in motion goes away. */
+@media (prefers-reduced-motion: reduce) {
+  .scene-art,
+  .scene-art *,
+  .sc-bulb {
+    animation: none !important;
+  }
+  .sc-fall,
+  .sc-rise,
+  .sc-swim,
+  .sc-tumble,
+  .sc-shooting-star,
+  .sc-laser {
+    display: none;
+  }
+}

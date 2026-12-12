@@ -274,7 +274,7 @@ function Segmented<T extends string>({
   options: { value: T; label: string; Icon: React.ComponentType<{ size?: number }> }[];
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-full border border-line bg-surface p-1">
+    <div role="radiogroup" aria-label={label} className="pill flex border border-line bg-surface p-1">
       {options.map(({ value: v, label: l, Icon }) => {
         const active = v === value;
         return (
@@ -284,7 +284,7 @@ function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(v)}
             className={
-              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition " +
+              "pill flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition " +
               (active ? "bg-ink text-bg shadow-sm" : "text-muted hover:text-ink")
             }
           >
@@ -314,7 +314,7 @@ function Chip({
       disabled={disabled}
       onClick={onClick}
       className={
-        "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition disabled:pointer-events-none disabled:opacity-40 " +
+        "pill flex items-center gap-1.5 border px-3 py-1.5 text-sm font-medium transition disabled:pointer-events-none disabled:opacity-40 " +
         (pressed
           ? "border-accent bg-accent/25 text-ink"
           : "border-line bg-surface text-muted hover:border-accent hover:text-ink")
