@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { LuImageOff } from "react-icons/lu";
+import { isPinLink } from "@/lib/pinterest";
 
 /** An <img> with a graceful placeholder for empty or broken URLs. */
 export default function CoverImage({
@@ -30,7 +31,8 @@ export default function CoverImage({
 
   return (
     <img
-      src={src}
+      // A pin's page isn't an image; our relay finds the picture on it.
+      src={isPinLink(src) ? `/api/image?url=${encodeURIComponent(src)}` : src}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
