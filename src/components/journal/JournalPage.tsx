@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LuArrowRight, LuCalendar, LuList, LuListChecks, LuPlus } from "react-icons/lu";
+import { FeatureCards, AddFeature } from "./JournalFeatures";
 import { DraftNotice, SourceNotice } from "@/components/board/BoardParts";
 import ViewSwitcher from "@/components/board/ViewSwitcher";
 import { SceneSticker } from "@/components/scenes/Stickers";
@@ -52,9 +53,12 @@ export default function JournalPage() {
               <p className="mx-auto mt-4 max-w-xl text-balance text-muted">
                 Five-year plans, career moves, the things that take more than a year.
               </p>
-              <Link href="/journal/new" className="btn-primary mt-6">
-                <LuPlus size={15} /> New entry
-              </Link>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                <Link href="/journal/new" className="btn-primary">
+                  <LuPlus size={15} /> New entry
+                </Link>
+                <AddFeature />
+              </div>
             </section>
 
             {hasNewDraft ? (
@@ -64,6 +68,10 @@ export default function JournalPage() {
             )}
 
             {entries.length === 0 ? (
+              <>
+              <ol className="mb-5 grid gap-5 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
+                <FeatureCards />
+              </ol>
               <div className="animate-rise mx-auto max-w-md rounded-3xl border-2 border-dashed border-line px-6 py-16 text-center">
                 <h2 className="font-display text-3xl">Your journal is empty</h2>
                 <p className="mt-2 text-muted">Start with a five-year plan, or wherever your thinking is.</p>
@@ -71,8 +79,10 @@ export default function JournalPage() {
                   <LuPlus size={15} /> Write your first entry
                 </Link>
               </div>
+              </>
             ) : (
               <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <FeatureCards />
                 {entries.map((entry, i) => (
                   <li key={entry.id} className="relative">
                     <NoteCard entry={entry} index={i} onOpen={() => setOpenId(entry.id)} />

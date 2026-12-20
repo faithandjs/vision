@@ -1,6 +1,7 @@
 @import "tailwindcss";
 /* Illustrated themes (Wildflowers, Desert, Arcade…) */
 @import "./scenes.css";
+@import "./fonts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -220,8 +221,8 @@
   --color-accent-on-ink: var(--accent-on-ink);
   --color-success: var(--success);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--display, var(--font-serif)), ui-serif, Georgia, serif;
+  --font-sans: var(--body, var(--font-inter)), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--display, var(--theme-display, var(--font-serif))), ui-serif, Georgia, serif;
 }
 
 @layer base {
@@ -345,6 +346,16 @@ html::-webkit-scrollbar-thumb {
 }
 html::-webkit-scrollbar-thumb:hover {
   background: var(--accent-deep);
+}
+
+/* A month in a log. Each month sets its own --hue, mixed into the theme's surface. */
+.log-month {
+  --month: oklch(0.7 0.15 var(--hue));
+  border-color: color-mix(in oklab, var(--month) 45%, var(--surface));
+  background: color-mix(in oklab, var(--month) 20%, var(--surface));
+}
+.log-day {
+  background: color-mix(in oklab, var(--month, var(--accent)) 35%, var(--surface));
 }
 
 .no-scrollbar {

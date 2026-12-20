@@ -24,6 +24,23 @@ export interface Board {
   title: string;
   theme: string;
   data: BoardCard[];
+  /** Last day the board can be edited, yyyy-mm-dd. See lib/years. */
+  lockDate?: string;
+}
+
+/** One dated line in a board's timeline or the gratitude log. */
+export interface LogEntry {
+  id: string;
+  /** yyyy-mm-dd */
+  date: string;
+  text: string;
+}
+
+/** A saved board, the year it's for, and its timeline (newest first). */
+export interface YearBoard {
+  year: number;
+  board: Board;
+  timeline: LogEntry[];
 }
 
 /** A journal entry: a card plus a stable id and a date. */

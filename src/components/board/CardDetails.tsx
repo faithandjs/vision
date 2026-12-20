@@ -26,7 +26,8 @@ export default function CardDetails({
 }: {
   card: BoardCard;
   cardIndex: number;
-  onToggle: (cardIndex: number, itemIndex: number) => void;
+  /** Left out when the board is view only. */
+  onToggle?: (cardIndex: number, itemIndex: number) => void;
 }) {
   const id = useId();
   const { done, total } = cardProgress(card);
@@ -65,15 +66,16 @@ export default function CardDetails({
                 <li key={i}>
                   <label
                     htmlFor={inputId}
-                    className="-mx-2 flex cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 transition hover:bg-surface-muted"
+                    className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-1.5 transition not-has-disabled:cursor-pointer not-has-disabled:hover:bg-surface-muted"
                   >
                     <span className="relative mt-0.5 grid size-5 shrink-0 place-items-center">
                       <input
                         id={inputId}
                         type="checkbox"
                         checked={item.checked}
-                        onChange={() => onToggle(cardIndex, i)}
-                        className="peer size-5 cursor-pointer appearance-none rounded-md border border-muted/50 bg-surface transition checked:border-success checked:bg-success"
+                        disabled={!onToggle}
+                        onChange={() => onToggle?.(cardIndex, i)}
+                        className="peer size-5 not-disabled:cursor-pointer appearance-none rounded-md border border-muted/50 bg-surface transition checked:border-success checked:bg-success"
                       />
                       <LuCheck
                         strokeWidth={3}

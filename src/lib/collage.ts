@@ -78,6 +78,8 @@ export interface CollageLayout {
 }
 
 export interface CollageFonts {
+  /** The heading font chosen in the account menu, else the same serif as the rest. */
+  heading: string;
   serif: string;
   sans: string;
 }
@@ -104,13 +106,15 @@ export async function loadCollageImage(src: string): Promise<HTMLImageElement | 
 export async function loadCollageFonts(): Promise<CollageFonts> {
   const root = getComputedStyle(document.documentElement);
   const serif = root.getPropertyValue("--font-serif").trim() || "Georgia, serif";
+  const heading = root.getPropertyValue("--display").trim() || serif;
   const sans = root.getPropertyValue("--font-inter").trim() || "system-ui, sans-serif";
   await Promise.all([
+    document.fonts.load(`100px ${heading}`),
     document.fonts.load(`100px ${serif}`),
     document.fonts.load(`italic 40px ${serif}`),
     document.fonts.load(`500 20px ${sans}`),
   ]).catch(() => {});
-  return { serif, sans };
+  return { heading, serif, sans };
 }
 
 // ---------- helpers ----------
@@ -209,7 +213,7 @@ export function renderCollage(
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  const { serif } = fonts;
+  const { heading, serif } = fonts;
 
   const unit = Math.min(W, H) / 1080; // scale everything to the canvas
   const gap = o.borders ? o.borderWidth * unit : 0;
@@ -234,7 +238,7 @@ export function renderCollage(
   if (title || theme) {
     if (title) {
       do {
-        ctx.font = `${titleSize}px ${serif}`;
+        ctx.font = `${titleSize}px ${heading}`;
         titleLines = wrap(ctx, title, innerW);
         titleSize -= 4 * s;
       } while (titleLines.length > 2 && titleSize > 44 * s);
@@ -350,7 +354,7 @@ export function renderCollage(
 
     if (titleLines.length) {
       ctx.fillStyle = colors.ink;
-      ctx.font = `${titleSize}px ${serif}`;
+      ctx.font = `${titleSize}px ${heading}`;
       const lh = titleSize * 1.05;
       for (const line of titleLines) {
         y += lh;

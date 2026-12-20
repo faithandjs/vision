@@ -17,7 +17,8 @@ export default function FlipCard({
   index: number;
   flipped: boolean;
   onFlip: () => void;
-  onToggle: (cardIndex: number, itemIndex: number) => void;
+  /** Left out when the board is view only. */
+  onToggle?: (cardIndex: number, itemIndex: number) => void;
 }) {
   const { done, total } = cardProgress(card);
 

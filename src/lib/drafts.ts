@@ -4,7 +4,8 @@ import type { Board, JournalEntry } from "./types";
 // Unsaved editor work is kept in this browser per account, so leaving the
 // editor (Cancel, Back, closing the tab) never loses it.
 
-export const draftKey = (uid: string) => `vb-draft:${uid}`;
+/** `year` is left out for an account's first board, whose drafts predate years. */
+export const draftKey = (uid: string, year?: number) => `vb-draft:${uid}${year ? `:${year}` : ""}`;
 /** Draft of one journal entry; `entryId` is "new" for an entry not yet saved. */
 export const entryDraftKey = (uid: string, entryId: string) => `vb-entry-draft:${uid}:${entryId}`;
 

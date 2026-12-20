@@ -1,4 +1,4 @@
-import type { Board, BoardCard, ChecklistItem, Journal, JournalEntry } from "./types";
+import type { Board, BoardCard, ChecklistItem, Journal, JournalEntry, LogEntry } from "./types";
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
@@ -56,13 +56,24 @@ export function normalizeCard(raw: unknown): BoardCard | null {
 export function normalizeBoard(raw: unknown): Board | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  return {
+  const board: Board = {
     title: str(r.title),
     theme: str(r.theme),
     data: arr(r.data)
       .map(normalizeCard)
       .filter((c): c is BoardCard => c !== null),
   };
+  if (isIsoDate(r.lockDate)) board.lockDate = r.lockDate;
+  return board;
+}
+
+/** Dated lines stored by id. Newest day first, and newest first within a day (ids start with the time). */
+export function normalizeLog(raw: unknown): LogEntry[] {
+  if (!raw || typeof raw !== "object") return [];
+  return Object.entries(raw)
+    .map(([id, v]) => ({ id, date: isIsoDate(v?.date) ? v.date : "", text: str(v?.text) }))
+    .filter((e) => e.date && e.text)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 }
 
 export function cardProgress(card: BoardCard) {
@@ -154,12 +165,24 @@ export function todayIso() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "16 Nov 2026". Fixed format (not locale-based) so server and client render the same. */
 export function formatEntryDate(iso: string) {
   if (!isIsoDate(iso)) return "";
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** Splits a sorted log into runs from the same month or day. `key` is yyyy-mm or yyyy-mm-dd. */
+export function groupLog(entries: LogEntry[], by: "month" | "day") {
+  const groups: { key: string; entries: LogEntry[] }[] = [];
+  for (const entry of entries) {
+    const key = entry.date.slice(0, by === "month" ? 7 : 10);
+    const last = groups.at(-1);
+    if (last?.key === key) last.entries.push(entry);
+    else groups.push({ key, entries: [entry] });
+  }
+  return groups;
 }
 
 export const newEntryId = () => `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

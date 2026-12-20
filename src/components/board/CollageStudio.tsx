@@ -10,6 +10,7 @@ import {
   LuSmartphone,
   LuTablet,
 } from "react-icons/lu";
+import { useTheme } from "@/context/ThemeProvider";
 import { useToast } from "@/context/ToastProvider";
 import { usePersistentObject } from "@/hooks/usePersistentState";
 import {
@@ -38,6 +39,7 @@ const SWATCHES = ["#f1e8c7", "#ffffff", "#9ca764", "#e9d3c8", "#262a1a", "#11111
  */
 export default function CollageStudio({ board, onOpenCard }: { board: Board; onOpenCard: (index: number) => void }) {
   const toast = useToast();
+  const { heading } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layoutRef = useRef<CollageLayout | null>(null);
   const [stored, setStored] = usePersistentObject<CollageOptions>("vb-collage", DEFAULT_COLLAGE_OPTIONS);
@@ -49,8 +51,8 @@ export default function CollageStudio({ board, onOpenCard }: { board: Board; onO
   const expanded = userExpanded ?? isWide;
   const [hovering, setHovering] = useState(false);
 
-  // Load fonts + images once per set of image URLs.
-  const srcKey = board.data.map((c) => c.image.src).join("\n");
+  // Load fonts + images once per heading font and set of image URLs.
+  const srcKey = [heading, ...board.data.map((c) => c.image.src)].join("\n");
   const [assets, setAssets] = useState<{
     key: string;
     fonts: CollageFonts;
@@ -59,7 +61,7 @@ export default function CollageStudio({ board, onOpenCard }: { board: Board; onO
 
   useEffect(() => {
     let cancelled = false;
-    const srcs = srcKey ? srcKey.split("\n") : [];
+    const srcs = srcKey.split("\n").slice(1);
     Promise.all([loadCollageFonts(), Promise.all(srcs.map(loadCollageImage))]).then(([fonts, images]) => {
       if (!cancelled) setAssets({ key: srcKey, fonts, images });
     });

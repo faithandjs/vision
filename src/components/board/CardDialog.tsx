@@ -14,7 +14,8 @@ export default function CardDialog({
   card: BoardCard | null;
   index: number;
   onClose: () => void;
-  onToggle: (cardIndex: number, itemIndex: number) => void;
+  /** Left out when the board is view only. */
+  onToggle?: (cardIndex: number, itemIndex: number) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 

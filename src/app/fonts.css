@@ -1,0 +1,22 @@
+/* Font choices from the account menu. Loaded after scenes.css so a chosen
+   heading font wins over the theme's own. Ids match lib/fonts.ts. */
+:root[data-heading="classic"] { --display: var(--font-serif); }
+:root[data-heading="simple"] { --display: var(--font-inter); }
+:root[data-heading="storybook"] { --display: var(--font-flowers); }
+:root[data-heading="handwritten"] { --display: var(--font-hand); }
+:root[data-heading="script"] { --display: var(--font-ocean); }
+:root[data-heading="chunky"] { --display: var(--font-jungle); }
+:root[data-heading="bubbly"] { --display: var(--font-party); }
+:root[data-heading="poster"] { --display: var(--font-gym); }
+:root[data-heading="neon"] { --display: var(--font-club); }
+:root[data-heading="western"] { --display: var(--font-desert); }
+:root[data-heading="pixel"] { --display: var(--font-arcade); }
+
+:root[data-body="rounded"] { --body: var(--font-round); }
+:root[data-body="bookish"] { --body: var(--font-book); }
+:root[data-body="handwritten"] { --body: var(--font-hand); }
+
+/* Quotes stay in the readable serif whichever heading font is on. */
+:root[data-heading] p.font-display {
+  font-family: var(--font-serif), ui-serif, Georgia, serif;
+}

@@ -6,11 +6,12 @@ import { boardProgress } from "@/lib/board";
 import type { Board } from "@/lib/types";
 import { ProgressBar } from "./CardDetails";
 
-export function BoardHero({ board }: { board: Board }) {
+export function BoardHero({ board, year }: { board: Board; year?: number }) {
   const { done, total } = boardProgress(board);
   return (
     <section className="animate-rise py-12 text-center sm:py-20">
-      <p className="eyebrow">Vision board</p>
+      {/* No need to say the year twice when it's the title. */}
+      <p className="eyebrow">{year && !board.title.includes(String(year)) ? `${year} vision board` : "Vision board"}</p>
       <h1 className="mx-auto mt-4 max-w-4xl font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-7xl lg:text-8xl">
         {board.title || "My vision board"}
       </h1>
@@ -36,7 +37,7 @@ export function SourceNotice({ source, kind = "board" }: { source: BoardSource; 
   const [text, cta, href] =
     source === "sample"
       ? [`You're looking at an example ${kind}.`, "Create your own", "/signup"]
-      : ["This example is here to get you started.", "Make it yours", kind === "board" ? "/edit" : "/journal/edit"];
+      : ["This example is here to get you started.", "Make it yours", kind === "board" ? "/edit" : "/journal/new"];
   return (
     <div className="animate-rise mx-auto mb-10 flex w-fit max-w-full flex-col items-center gap-3 text-center text-sm sm:flex-row sm:gap-3 sm:pill sm:border sm:border-line sm:bg-surface/70 sm:py-1.5 sm:pr-1.5 sm:pl-4 sm:text-left sm:backdrop-blur">
       <span className="inline-flex items-center gap-1.5">
@@ -64,14 +65,18 @@ export function DraftNotice({ href = "/edit", text = "You have an unsaved draft.
   );
 }
 
-export function EmptyBoard() {
+export function EmptyBoard({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="animate-rise mx-auto max-w-md rounded-3xl border-2 border-dashed border-line px-6 py-16 text-center">
       <h2 className="font-display text-3xl">Your board is empty</h2>
-      <p className="mt-2 text-muted">Add a card for each thing you&apos;re working toward this year.</p>
-      <Link href="/edit" className="btn-primary mt-6">
-        <LuPencil size={15} /> Add cards
-      </Link>
+      {canEdit && (
+        <>
+          <p className="mt-2 text-muted">Add a card for each thing you&apos;re working toward this year.</p>
+          <Link href="/edit" className="btn-primary mt-6">
+            <LuPencil size={15} /> Add cards
+          </Link>
+        </>
+      )}
     </div>
   );
 }

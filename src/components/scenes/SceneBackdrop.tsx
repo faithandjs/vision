@@ -75,7 +75,7 @@ export default function SceneBackdrop() {
   if (!scene) return null;
   const Art = ART[scene.id];
   // Forms put labels straight on the page background, so fade the art back there.
-  const writing = /\/(edit|new|signin|signup)$/.test(pathname);
+  const writing = /^\/edit\/|\/(edit|new|signin|signup)$/.test(pathname);
   return (
     <div
       key={scene.id}

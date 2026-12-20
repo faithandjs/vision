@@ -23,6 +23,8 @@ import { isHttpUrl, normalizeBoard } from "@/lib/board";
 import { formatDraftTime, parseDraft, serializeDraft } from "@/lib/drafts";
 import { readStored, writeStored } from "@/hooks/usePersistentState";
 import type { Board, BoardCard } from "@/lib/types";
+import { isLockDay, lockDay } from "@/lib/years";
+import LockDateInput from "./LockDateInput";
 
 // Editor-only shape: every card and line gets a stable id so React keys and
 // focus survive reordering and deleting.
@@ -45,10 +47,13 @@ export interface DraftCard {
 interface Draft {
   title: string;
   theme: string;
+  /** "" until a day is picked, which means the end of March. */
+  lockDate: string;
   cards: DraftCard[];
 }
 interface Errors {
   title?: string;
+  lockDate?: string;
   cards: Record<string, { title?: string; src?: string }>;
 }
 
@@ -94,11 +99,11 @@ export function draftToRawCard(c: DraftCard) {
 }
 
 function toDraft(board: Board): Draft {
-  return { title: board.title, theme: board.theme, cards: board.data.map(cardToDraft) };
+  return { title: board.title, theme: board.theme, lockDate: board.lockDate ?? "", cards: board.data.map(cardToDraft) };
 }
 
 function fromDraft(d: Draft): Board {
-  return normalizeBoard({ title: d.title, theme: d.theme, data: d.cards.map(draftToRawCard) })!;
+  return normalizeBoard({ title: d.title, theme: d.theme, lockDate: d.lockDate, data: d.cards.map(draftToRawCard) })!;
 }
 
 // Only the board uses this editor now; journal entries have their own (JournalEntryEditor).
@@ -106,9 +111,7 @@ export type EditorKind = "board";
 
 const COPY = {
   board: {
-    heading: "Edit your board",
     intro: "Give your year a name, then add a card for each thing you\u2019re working toward.",
-    home: "/",
     back: "Back to board",
     noun: "card",
     nouns: "cards",
@@ -122,7 +125,7 @@ const COPY = {
   },
 } as const;
 
-function validate(d: Draft, kind: EditorKind): Errors | null {
+function validate(d: Draft, kind: EditorKind, year: number, today: string): Errors | null {
   const cards: Errors["cards"] = {};
   for (const c of d.cards) {
     const e: { title?: string; src?: string } = {};
@@ -133,22 +136,38 @@ function validate(d: Draft, kind: EditorKind): Errors | null {
     if (e.title || e.src) cards[c.id] = e;
   }
   const title = d.title.trim() ? undefined : "Give your board a title.";
-  return title || Object.keys(cards).length ? { title, cards } : null;
+  const lockDate =
+    d.lockDate && !(isLockDay(year, d.lockDate) && d.lockDate >= today)
+      ? `Pick a day that hasn\u2019t passed, up to 31 March ${year}.`
+      : undefined;
+  return title || lockDate || Object.keys(cards).length ? { title, lockDate, cards } : null;
 }
 
 /** Editor for the vision board. */
 export default function BoardEditor({
   kind = "board",
+  year,
+  today,
+  isPast,
   initial,
   isStarter,
   storageKey: key,
+  home,
+  savedHome,
   onSave,
 }: {
   kind?: EditorKind;
+  year: number;
+  today: string;
+  /** Adding a board for a year that's over: it can only be saved once. */
+  isPast: boolean;
   initial: Board;
   isStarter: boolean;
   /** localStorage key for this editor's draft. */
   storageKey: string;
+  /** Where leaving the editor goes, and where saving goes. */
+  home: string;
+  savedHome: string;
   onSave: (board: Board) => Promise<void>;
 }) {
   const copy = COPY[kind];
@@ -165,7 +184,7 @@ export default function BoardEditor({
 
   const dirty = useMemo(() => JSON.stringify(fromDraft(draft)) !== initialJson, [draft, initialJson]);
   // Errors only show after the first save attempt, then update live as you fix them.
-  const errors = attempted ? validate(draft, kind) : null;
+  const errors = attempted ? validate(draft, kind, year, today) : null;
   const canSave = !saving && (dirty || isStarter);
 
   // Keep the draft in this browser as you type, so any way of leaving keeps it.
@@ -227,23 +246,24 @@ export default function BoardEditor({
   const startBlank = () => {
     const card = blankCard();
     focusId.current = "board-title";
-    setDraft({ title: "", theme: "", cards: [card] });
+    setDraft((d) => ({ ...d, title: "", theme: "", cards: [card] }));
     setAttempted(false);
   };
 
   async function handleSave() {
     setAttempted(true);
-    if (validate(draft, kind)) {
+    if (validate(draft, kind, year, today)) {
       toast("Fix the highlighted fields before saving.", "error");
       requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
+    if (isPast && !window.confirm(`Save your ${year} board? Past boards lock once they're saved, so check it over first.`)) return;
     setSaving(true);
     try {
       await onSave(fromDraft(draft));
       writeStored(key, null);
       toast(copy.saved);
-      router.push(copy.home);
+      router.push(savedHome);
     } catch (err) {
       console.error(err);
       toast(copy.saveError, "error");
@@ -258,10 +278,10 @@ export default function BoardEditor({
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 pb-40 sm:px-6">
         <div className="animate-rise py-10 sm:py-14">
-          <Link href={copy.home} className="btn-ghost -ml-3 text-muted">
+          <Link href={home} className="btn-ghost -ml-3 text-muted">
             <LuArrowLeft size={15} /> {copy.back}
           </Link>
-          <h1 className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{copy.heading}</h1>
+          <h1 className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{year} board</h1>
           <p className="mt-2 text-muted">{copy.intro}</p>
         </div>
 
@@ -310,6 +330,27 @@ export default function BoardEditor({
               className="input"
             />
           </Field>
+          {isPast ? (
+            <p className="text-sm text-muted">
+              This is a past year, so it locks as soon as you save. Tick off what you finished before you do.
+            </p>
+          ) : (
+            <Field
+              label="Last day to edit"
+              htmlFor="board-lock"
+              error={errors?.lockDate}
+              hint="After this the board locks. You can still tick lists and add to your timeline. Any day up to 31 March."
+            >
+              <LockDateInput
+                id="board-lock"
+                year={year}
+                today={today}
+                value={draft.lockDate || lockDay(year)}
+                invalid={!!errors?.lockDate}
+                onChange={(lockDate) => setDraft((d) => ({ ...d, lockDate }))}
+              />
+            </Field>
+          )}
         </section>
 
         <div className="mt-12 mb-4">
@@ -362,7 +403,7 @@ export default function BoardEditor({
               Discard
             </button>
           )}
-          <Link href={copy.home} className="btn-ghost">
+          <Link href={home} className="btn-ghost">
             {dirty ? "Save as draft" : "Close"}
           </Link>
           <button onClick={handleSave} disabled={!canSave} className="btn-accent px-6">

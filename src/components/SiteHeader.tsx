@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LuLogOut, LuNotebookPen, LuPencil, LuSettings } from "react-icons/lu";
+import { LuHistory, LuLogOut, LuNotebookPen, LuPencil, LuSettings } from "react-icons/lu";
 import { useAuth } from "@/context/AuthProvider";
 import { useToast } from "@/context/ToastProvider";
 import { signOut } from "@/firebase/auth";
@@ -118,6 +118,9 @@ function UserMenu() {
           <div className="my-1 h-px bg-line" />
           <Link role="menuitem" href="/edit" className={itemClass} onClick={() => setOpen(false)}>
             <LuPencil size={15} className="text-muted" /> Edit board
+          </Link>
+          <Link role="menuitem" href="/history" className={itemClass} onClick={() => setOpen(false)}>
+            <LuHistory size={15} className="text-muted" /> All boards
           </Link>
           <Link role="menuitem" href="/journal/new" className={itemClass} onClick={() => setOpen(false)}>
             <LuNotebookPen size={15} className="text-muted" /> New journal entry
