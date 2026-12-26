@@ -1,5 +1,5 @@
 "use client";
-import { LuListChecks, LuRotateCcw } from "react-icons/lu";
+import { LuListChecks, LuPencil, LuRotateCcw } from "react-icons/lu";
 import { SceneSticker } from "@/components/scenes/Stickers";
 import CoverImage from "@/components/CoverImage";
 import { cardProgress } from "@/lib/board";
@@ -12,6 +12,7 @@ export default function FlipCard({
   flipped,
   onFlip,
   onToggle,
+  onEdit,
 }: {
   card: BoardCard;
   index: number;
@@ -19,6 +20,8 @@ export default function FlipCard({
   onFlip: () => void;
   /** Left out when the board is view only. */
   onToggle?: (cardIndex: number, itemIndex: number) => void;
+  /** Left out when the card can't be edited. */
+  onEdit?: () => void;
 }) {
   const { done, total } = cardProgress(card);
 
@@ -61,6 +64,11 @@ export default function FlipCard({
           <div className="flex items-center gap-3 border-b border-line px-5 py-4">
             <CoverImage src={card.image.src} alt="" className="size-11 shrink-0 rounded-xl" />
             <h3 className="flex-1 font-display text-2xl leading-tight">{card.title}</h3>
+            {onEdit && (
+              <button type="button" onClick={onEdit} className="icon-btn -mr-3" aria-label={`Edit ${card.title}`} title="Edit card">
+                <LuPencil size={16} />
+              </button>
+            )}
             <button type="button" onClick={onFlip} className="icon-btn -mr-2" aria-label="Flip back">
               <LuRotateCcw size={16} />
             </button>

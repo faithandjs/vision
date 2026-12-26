@@ -54,9 +54,7 @@ export default function TimelineButton({ shown: { year, timeline } }: { shown: Y
               onSave={(entry) => saveMoment(year, entry)}
             />
           )}
-          {timeline.length === 0 ? (
-            <p className="mt-6 text-center text-muted">Did something towards your board today? Write it down.</p>
-          ) : (
+          {timeline.length === 0 ? null : (
             <>
               <LogDays
                 entries={timeline}

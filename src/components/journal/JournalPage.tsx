@@ -31,6 +31,7 @@ export default function JournalPage() {
     router.push("/");
   };
 
+  const firstName = user?.displayName?.trim().split(/\s+/)[0];
   const entries = journal.entries;
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -46,13 +47,9 @@ export default function JournalPage() {
         ) : (
           <>
             <section className="animate-rise py-12 text-center sm:py-16">
-              <p className="eyebrow">Journal</p>
-              <h1 className="mx-auto mt-4 max-w-3xl font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-7xl">
-                The longer view
+              <h1 className="mx-auto max-w-3xl break-words font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-7xl">
+                {firstName ? `${firstName}’s journal` : "My journal"}
               </h1>
-              <p className="mx-auto mt-4 max-w-xl text-balance text-muted">
-                Five-year plans, career moves, the things that take more than a year.
-              </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 <Link href="/journal/new" className="btn-primary">
                   <LuPlus size={15} /> New entry
@@ -74,7 +71,6 @@ export default function JournalPage() {
               </ol>
               <div className="animate-rise mx-auto max-w-md rounded-3xl border-2 border-dashed border-line px-6 py-16 text-center">
                 <h2 className="font-display text-3xl">Your journal is empty</h2>
-                <p className="mt-2 text-muted">Start with a five-year plan, or wherever your thinking is.</p>
                 <Link href="/journal/new" className="btn-primary mt-6">
                   <LuPlus size={15} /> Write your first entry
                 </Link>

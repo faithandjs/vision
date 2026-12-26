@@ -70,12 +70,9 @@ export function EmptyBoard({ canEdit }: { canEdit: boolean }) {
     <div className="animate-rise mx-auto max-w-md rounded-3xl border-2 border-dashed border-line px-6 py-16 text-center">
       <h2 className="font-display text-3xl">Your board is empty</h2>
       {canEdit && (
-        <>
-          <p className="mt-2 text-muted">Add a card for each thing you&apos;re working toward this year.</p>
-          <Link href="/edit" className="btn-primary mt-6">
-            <LuPencil size={15} /> Add cards
-          </Link>
-        </>
+        <Link href="/edit" className="btn-primary mt-6">
+          <LuPencil size={15} /> Add cards
+        </Link>
       )}
     </div>
   );

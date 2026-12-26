@@ -16,7 +16,6 @@ const FEATURES = [
   {
     id: "gratitude",
     name: "Gratitude log",
-    about: "Write down what you're grateful for, with reminders if you'd like them.",
     Icon: LuHeart,
   },
 ] as const;
@@ -60,13 +59,10 @@ export function AddFeature() {
           </button>
         </div>
         <ul className="space-y-3">
-          {available.map(({ id, name, about, Icon }) => (
+          {available.map(({ id, name, Icon }) => (
             <li key={id} className="flex items-center gap-4 rounded-2xl border border-line p-4">
               <Icon size={22} className="shrink-0 text-accent-deep" />
-              <div className="flex-1">
-                <h3 className="font-medium">{name}</h3>
-                <p className="text-sm text-muted">{about}</p>
-              </div>
+              <h3 className="flex-1 font-medium">{name}</h3>
               <button className="btn-accent" onClick={() => add(name)}>
                 <LuPlus size={15} /> Add
               </button>
@@ -92,7 +88,7 @@ export function FeatureCards() {
           title="What I'm grateful for"
           Icon={LuHeart}
           entries={gratitude.entries}
-          empty="Nothing logged yet. What was good about today?"
+          empty="Nothing yet."
           sticker={1}
         />
       )}

@@ -6,7 +6,6 @@ import SiteHeader from "@/components/SiteHeader";
 export default function LogPage({
   eyebrow,
   title,
-  intro,
   loading,
   actions,
   composer,
@@ -14,7 +13,6 @@ export default function LogPage({
 }: {
   eyebrow: string;
   title: string;
-  intro: string;
   loading: boolean;
   /** Buttons under the title. */
   actions?: React.ReactNode;
@@ -34,7 +32,6 @@ export default function LogPage({
             <div>
               <p className="eyebrow">{eyebrow}</p>
               <h1 className="mt-3 font-display text-5xl tracking-tight text-balance sm:text-6xl">{title}</h1>
-              <p className="mt-3 text-muted">{intro}</p>
               {!loading && actions && <div className="mt-5 flex flex-wrap gap-2">{actions}</div>}
             </div>
             {!loading && composer && (

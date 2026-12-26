@@ -76,9 +76,6 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
           <h1 className="font-display text-5xl leading-none tracking-tight">
             {isSignup ? "Start your board" : "Welcome back"}
           </h1>
-          <p className="mt-3 text-muted">
-            {isSignup ? "Picture the year you want, then go make it happen." : "Sign in to pick up where you left off."}
-          </p>
 
           {!configured && (
             <div className="mt-6 rounded-2xl border border-line bg-surface-muted p-4 text-sm">

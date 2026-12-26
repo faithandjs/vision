@@ -6,9 +6,11 @@ import {
   LuDownload,
   LuLoaderCircle,
   LuMonitor,
+  LuShuffle,
   LuSlidersHorizontal,
   LuSmartphone,
   LuTablet,
+  LuUndo2,
 } from "react-icons/lu";
 import { useTheme } from "@/context/ThemeProvider";
 import { useToast } from "@/context/ToastProvider";
@@ -32,12 +34,21 @@ import type { Board } from "@/lib/types";
 
 const FORMAT_ICONS = { desktop: LuMonitor, phone: LuSmartphone, ipad: LuTablet } as const;
 const SWATCHES = ["#f1e8c7", "#ffffff", "#9ca764", "#e9d3c8", "#262a1a", "#111111"];
+const NOT_SHUFFLED = { shuffle: 0 };
 
 /**
  * The Collage view: the board rendered as a classic vision-board image,
  * with a bottom dock to customize and download it.
  */
-export default function CollageStudio({ board, onOpenCard }: { board: Board; onOpenCard: (index: number) => void }) {
+export default function CollageStudio({
+  board,
+  year,
+  onOpenCard,
+}: {
+  board: Board;
+  year: number;
+  onOpenCard: (index: number) => void;
+}) {
   const toast = useToast();
   const { heading } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -45,6 +56,9 @@ export default function CollageStudio({ board, onOpenCard }: { board: Board; onO
   const [stored, setStored] = usePersistentObject<CollageOptions>("vb-collage", DEFAULT_COLLAGE_OPTIONS);
   const o = useMemo(() => sanitizeCollageOptions(stored), [stored]);
   const update = (patch: Partial<CollageOptions>) => setStored({ ...o, ...patch });
+  // The arrangement is remembered per board. Counting up means Undo can step back through earlier ones.
+  const [arrangement, setArrangement] = usePersistentObject(`vb-collage-shuffle:${year}`, NOT_SHUFFLED);
+  const shuffle = Number.isSafeInteger(arrangement.shuffle) && arrangement.shuffle > 0 ? arrangement.shuffle : 0;
   // Style panel starts open on wide screens and closed on phones, until the user toggles it.
   const isWide = useMediaQuery("(min-width: 768px)");
   const [userExpanded, setUserExpanded] = useState<boolean | null>(null);
@@ -75,8 +89,8 @@ export default function CollageStudio({ board, onOpenCard }: { board: Board; onO
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!ready || !canvas || !assets) return;
-    layoutRef.current = renderCollage(canvas, board, assets.images, o, assets.fonts);
-  }, [ready, assets, board, o]);
+    layoutRef.current = renderCollage(canvas, board, assets.images, o, assets.fonts, shuffle);
+  }, [ready, assets, board, o, shuffle]);
 
   const missing = ready ? assets!.images.filter((img, i) => !img && board.data[i]?.image.src).length : 0;
 
@@ -189,7 +203,24 @@ export default function CollageStudio({ board, onOpenCard }: { board: Board; onO
                 Borders
               </Chip>
             </div>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {shuffle > 0 && (
+                <button
+                  onClick={() => setArrangement({ shuffle: shuffle - 1 })}
+                  className="icon-btn"
+                  aria-label="Previous arrangement"
+                  title="Previous arrangement"
+                >
+                  <LuUndo2 size={16} />
+                </button>
+              )}
+              <button
+                onClick={() => setArrangement({ shuffle: shuffle + 1 })}
+                disabled={!ready || board.data.length < 2}
+                className="btn-outline"
+              >
+                <LuShuffle size={15} /> Shuffle
+              </button>
               <button
                 onClick={() => setUserExpanded(!expanded)}
                 aria-expanded={expanded}

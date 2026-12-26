@@ -41,7 +41,6 @@ export default function GratitudePage() {
     <LogPage
       eyebrow="Gratitude log"
       title="What I'm grateful for"
-      intro="Big or small, as often as you like."
       loading={loading || !uid || !gratitude}
       actions={gratitude?.added && <ReminderSettings />}
       composer={

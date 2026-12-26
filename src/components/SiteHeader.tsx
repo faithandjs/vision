@@ -110,7 +110,6 @@ function UserMenu() {
           <div className="flex items-center gap-3 px-3 py-2">
             <Avatar src={user.photoURL} name={name} className="size-10 shrink-0 text-sm" />
             <div className="min-w-0">
-              <p className="text-xs text-muted">Signed in as</p>
               <p className="truncate text-sm font-medium">{name}</p>
               {user.displayName && user.email && <p className="truncate text-xs text-muted">{user.email}</p>}
             </div>

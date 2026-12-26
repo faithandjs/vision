@@ -213,7 +213,7 @@ function EntryForm({ uid, initial, canDelete }: { uid: string; initial: JournalE
                 id={`${base_}-title`}
                 value={c.title}
                 onChange={(e) => setCard({ title: e.target.value })}
-                placeholder="Five-year plan"
+                placeholder="Give it a title"
                 aria-invalid={!!errors?.title}
                 autoFocus={isNew && !restored}
                 className="input font-display !text-2xl"
@@ -240,12 +240,7 @@ function EntryForm({ uid, initial, canDelete }: { uid: string; initial: JournalE
               />
             </div>
             <div className="space-y-4">
-              <Field
-                label="Image link (optional)"
-                htmlFor={`${base_}-src`}
-                error={errors?.src}
-                hint="Paste a link to any image, or leave it blank for a paper note."
-              >
+              <Field label="Image link (optional)" htmlFor={`${base_}-src`} error={errors?.src}>
                 <input
                   id={`${base_}-src`}
                   type="url"
@@ -257,7 +252,7 @@ function EntryForm({ uid, initial, canDelete }: { uid: string; initial: JournalE
                   className="input"
                 />
               </Field>
-              <Field label="Image description" htmlFor={`${base_}-alt`} hint="Describes the image for screen readers.">
+              <Field label="Image description" htmlFor={`${base_}-alt`}>
                 <input
                   id={`${base_}-alt`}
                   value={c.alt}
@@ -271,7 +266,7 @@ function EntryForm({ uid, initial, canDelete }: { uid: string; initial: JournalE
                   rows={4}
                   value={c.p}
                   onChange={(e) => setCard({ p: e.target.value })}
-                  placeholder="Where I want to be, and why it matters…"
+                  placeholder="Write anything…"
                   className="input resize-y"
                 />
               </Field>

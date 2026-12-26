@@ -138,14 +138,36 @@ function luminance(hex: string) {
 const textOn = (hex: string) =>
   luminance(hex) > 0.35 ? { ink: "#262a1a", muted: "#5e5d49" } : { ink: "#f9f4e3", muted: "#ddd6bb" };
 
-/** Rows of tiles that fill the canvas, with gentle size variation so it reads as a collage, not a grid. */
-function layoutTiles(n: number, W: number, H: number, gap: number): Rect[] {
+/** Which slot each photo goes in. The same shuffle number always gives the same order; 0 is board order. */
+function slotOrder(n: number, shuffle: number): number[] {
+  const order = Array.from({ length: n }, (_, i) => i);
+  if (!shuffle) return order;
+  // mulberry32, a small seeded random generator
+  let seed = Math.imul(shuffle, 0x9e3779b1);
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/**
+ * Rows of tiles that fill the canvas, with gentle size variation so it reads as a collage, not a grid.
+ * Each shuffle number varies the sizes differently.
+ */
+function layoutTiles(n: number, W: number, H: number, gap: number, shuffle: number): Rect[] {
   if (n === 0) return [];
   const rows = Math.min(n, Math.max(1, Math.round(Math.sqrt((n * H) / W))));
   const base = Math.floor(n / rows);
   const extra = n % rows;
-  const counts = Array.from({ length: rows }, (_, i) => base + (i < extra ? 1 : 0));
-  const rowWeights = counts.map((_, i) => 1 + 0.2 * Math.sin(i * 2.3 + 0.7));
+  const counts = Array.from({ length: rows }, (_, i) => base + ((i + shuffle) % rows < extra ? 1 : 0));
+  const rowWeights = counts.map((_, i) => 1 + 0.2 * Math.sin(i * 2.3 + 0.7 + shuffle * 2.4));
   const rowTotal = rowWeights.reduce((a, b) => a + b, 0);
   const usableH = H - gap * (rows + 1);
 
@@ -154,7 +176,7 @@ function layoutTiles(n: number, W: number, H: number, gap: number): Rect[] {
   let k = 0;
   counts.forEach((count, r) => {
     const h = (usableH * rowWeights[r]) / rowTotal;
-    const weights = Array.from({ length: count }, (_, j) => 1 + 0.4 * Math.sin((k + j) * 1.9 + r));
+    const weights = Array.from({ length: count }, (_, j) => 1 + 0.4 * Math.sin((k + j) * 1.9 + r + shuffle * 2.4));
     const total = weights.reduce((a, b) => a + b, 0);
     const usableW = W - gap * (count + 1);
     let x = gap;
@@ -208,6 +230,8 @@ export function renderCollage(
   images: (HTMLImageElement | null)[],
   o: CollageOptions,
   fonts: CollageFonts,
+  /** Which arrangement to draw; 0 keeps the board's order. */
+  shuffle = 0,
 ): CollageLayout {
   const { w: W, h: H } = COLLAGE_FORMATS[o.format];
   if (canvas.width !== W) canvas.width = W;
@@ -257,7 +281,8 @@ export function renderCollage(
   }
 
   // ---- photos
-  const tiles = layoutTiles(board.data.length, W, H, gap);
+  const slots = layoutTiles(board.data.length, W, H, gap, shuffle);
+  const tiles = slotOrder(slots.length, shuffle).map((slot) => slots[slot]); // tiles[i] belongs to card i
   tiles.forEach((rect, i) => {
     const img = images[i];
     if (img) drawCover(ctx, img, rect, radius);

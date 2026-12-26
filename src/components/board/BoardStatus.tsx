@@ -12,13 +12,17 @@ export function StatusChip({ board: { year, board } }: { board: YearBoard }) {
   const { statusOf } = useBoard();
   const status = statusOf(year);
   const [Icon, text] = {
-    open: [LuLockOpen, `Edit until ${formatEntryDate(lockDay(year, board.lockDate))}`] as const,
+    open: [LuLockOpen, formatEntryDate(lockDay(year, board.lockDate))] as const,
     locked: [LuLock, "Lists and timeline only"] as const,
     frozen: [LuEye, "View only"] as const,
   }[status];
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-muted">
-      <Icon size={14} className="shrink-0 text-accent-deep" /> {text}
+      <Icon size={14} className="shrink-0 text-accent-deep" />
+      <span>
+        {status === "open" && <span className="sr-only">Edit until </span>}
+        {text}
+      </span>
     </span>
   );
 }

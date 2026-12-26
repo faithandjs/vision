@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { LuX } from "react-icons/lu";
+import { LuPencil, LuX } from "react-icons/lu";
 import CoverImage from "@/components/CoverImage";
 import type { BoardCard } from "@/lib/types";
 import CardDetails from "./CardDetails";
@@ -10,12 +10,15 @@ export default function CardDialog({
   index,
   onClose,
   onToggle,
+  onEdit,
 }: {
   card: BoardCard | null;
   index: number;
   onClose: () => void;
   /** Left out when the board is view only. */
   onToggle?: (cardIndex: number, itemIndex: number) => void;
+  /** Left out when the card can't be edited. */
+  onEdit?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -41,6 +44,11 @@ export default function CardDialog({
           <div className="flex min-h-0 flex-col">
             <div className="flex items-start gap-3 px-6 pt-6 pb-4 md:px-8 md:pt-8">
               <h2 className="flex-1 font-display text-4xl leading-tight">{card.title}</h2>
+              {onEdit && (
+                <button onClick={onEdit} className="btn-ghost -mr-2 py-1.5 text-muted">
+                  <LuPencil size={14} /> Edit
+                </button>
+              )}
               <button onClick={onClose} className="icon-btn -mr-2" aria-label="Close">
                 <LuX size={18} />
               </button>

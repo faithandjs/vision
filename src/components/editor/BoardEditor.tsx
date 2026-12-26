@@ -54,7 +54,7 @@ interface Draft {
 interface Errors {
   title?: string;
   lockDate?: string;
-  cards: Record<string, { title?: string; src?: string }>;
+  cards: Record<string, CardErrors>;
 }
 
 // Random (not sequential) so ids never collide with ones from a restored draft.
@@ -111,7 +111,6 @@ export type EditorKind = "board";
 
 const COPY = {
   board: {
-    intro: "Give your year a name, then add a card for each thing you\u2019re working toward.",
     back: "Back to board",
     noun: "card",
     nouns: "cards",
@@ -125,15 +124,25 @@ const COPY = {
   },
 } as const;
 
+export interface CardErrors {
+  title?: string;
+  src?: string;
+}
+
+export function validateCard(c: DraftCard, noun = "card"): CardErrors | null {
+  const e: CardErrors = {};
+  if (!c.title.trim()) e.title = `Give this ${noun} a title.`;
+  // The board needs images for the collage.
+  if (!c.src.trim()) e.src = "Add a link to an image.";
+  else if (!isHttpUrl(c.src)) e.src = "Use a full link that starts with https://";
+  return e.title || e.src ? e : null;
+}
+
 function validate(d: Draft, kind: EditorKind, year: number, today: string): Errors | null {
   const cards: Errors["cards"] = {};
   for (const c of d.cards) {
-    const e: { title?: string; src?: string } = {};
-    if (!c.title.trim()) e.title = `Give this ${COPY[kind].noun} a title.`;
-    // The board needs images for the collage.
-    if (!c.src.trim()) e.src = "Add a link to an image.";
-    else if (!isHttpUrl(c.src)) e.src = "Use a full link that starts with https://";
-    if (e.title || e.src) cards[c.id] = e;
+    const e = validateCard(c, COPY[kind].noun);
+    if (e) cards[c.id] = e;
   }
   const title = d.title.trim() ? undefined : "Give your board a title.";
   const lockDate =
@@ -282,7 +291,6 @@ export default function BoardEditor({
             <LuArrowLeft size={15} /> {copy.back}
           </Link>
           <h1 className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{year} board</h1>
-          <p className="mt-2 text-muted">{copy.intro}</p>
         </div>
 
         {restored && (
@@ -321,7 +329,7 @@ export default function BoardEditor({
               className="input font-display !text-2xl"
             />
           </Field>
-          <Field label="Theme or mantra" htmlFor="board-theme" hint="One line that sums up the year.">
+          <Field label="Theme or mantra" htmlFor="board-theme">
             <input
               id="board-theme"
               value={draft.theme}
@@ -459,7 +467,7 @@ function CardEditor({
   card: DraftCard;
   index: number;
   count: number;
-  errors?: { title?: string; src?: string };
+  errors?: CardErrors;
   onChange: (patch: Partial<DraftCard>) => void;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
@@ -467,7 +475,6 @@ function CardEditor({
   titlePlaceholder: string;
   imageOptional: boolean;
 }) {
-  const base = `card-${card.id}`;
   return (
     <article className="overflow-hidden rounded-3xl border border-line bg-surface">
       <header className="flex items-center gap-2 border-b border-line py-2.5 pr-3 pl-5">
@@ -490,7 +497,34 @@ function CardEditor({
           <LuTrash2 size={16} />
         </button>
       </header>
+      <CardFields
+        card={card}
+        errors={errors}
+        onChange={onChange}
+        titlePlaceholder={titlePlaceholder}
+        imageOptional={imageOptional}
+      />
+    </article>
+  );
+}
 
+/** Everything you can fill in on one card. Also used to edit a single card from the board. */
+export function CardFields({
+  card,
+  errors,
+  onChange,
+  titlePlaceholder = COPY.board.titlePlaceholder,
+  imageOptional = false,
+}: {
+  card: DraftCard;
+  errors?: CardErrors;
+  onChange: (patch: Partial<DraftCard>) => void;
+  titlePlaceholder?: string;
+  imageOptional?: boolean;
+}) {
+  const base = `card-${card.id}`;
+  return (
+    <>
       <div className="grid gap-6 p-5 sm:grid-cols-[10rem_1fr] sm:p-6">
         <div className="relative mx-auto aspect-[3/4] w-40 overflow-hidden rounded-2xl bg-surface-muted sm:w-full">
           <CoverImage
@@ -514,7 +548,6 @@ function CardEditor({
             label={imageOptional ? "Image link (optional)" : "Image link"}
             htmlFor={`${base}-src`}
             error={errors?.src}
-            hint="Paste a link to any image: Pinterest, Unsplash, your own."
           >
             <input
               id={`${base}-src`}
@@ -527,7 +560,7 @@ function CardEditor({
               className="input"
             />
           </Field>
-          <Field label="Image description" htmlFor={`${base}-alt`} hint="Describes the image for screen readers.">
+          <Field label="Image description" htmlFor={`${base}-alt`}>
             <input
               id={`${base}-alt`}
               value={card.alt}
@@ -574,7 +607,7 @@ function CardEditor({
           />
         </div>
       </div>
-    </article>
+    </>
   );
 }
 
@@ -664,13 +697,13 @@ export function ItemsEditor({
               aria-label={`${heading} item ${i + 1}`}
               className="input py-2"
             />
-            <button onClick={() => remove(i)} className="icon-btn size-8 shrink-0" aria-label="Remove item">
+            <button type="button" onClick={() => remove(i)} className="icon-btn size-8 shrink-0" aria-label="Remove item">
               <LuX size={14} />
             </button>
           </li>
         ))}
       </ul>
-      <button onClick={() => insertAt(items.length)} className="btn-ghost mt-2 -ml-2 text-muted">
+      <button type="button" onClick={() => insertAt(items.length)} className="btn-ghost mt-2 -ml-2 text-muted">
         <LuPlus size={14} /> Add item
       </button>
     </div>

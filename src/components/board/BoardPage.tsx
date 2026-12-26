@@ -9,6 +9,7 @@ import CollageStudio from "@/components/board/CollageStudio";
 import FlipCard from "@/components/board/FlipCard";
 import ViewSwitcher from "@/components/board/ViewSwitcher";
 import { BoardHero, BoardSkeleton, DraftNotice, EmptyBoard, SourceNotice } from "@/components/board/BoardParts";
+import CardEditDialog from "@/components/editor/CardEditDialog";
 import SiteHeader from "@/components/SiteHeader";
 import { useBoard } from "@/context/BoardProvider";
 import { useStored } from "@/hooks/usePersistentState";
@@ -34,6 +35,7 @@ export default function BoardPage({ year }: { year?: number }) {
   const changeView = (v: ViewMode) => (v === "journal" ? router.push("/journal") : setView(v));
   const [flipped, setFlipped] = useState<ReadonlySet<number>>(new Set());
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const board = shown?.board ?? null;
   useEffect(() => {
@@ -64,6 +66,8 @@ export default function BoardPage({ year }: { year?: number }) {
 
   const toggle =
     status === "frozen" ? undefined : (card: number, item: number) => toggleCheck(shown.year, card, item);
+  // Examples aren't saved anywhere, so there's no single card to change yet.
+  const canEditCards = source === "saved" && status === "open";
   const count = board.data.length;
   const allFlipped = count > 0 && flipped.size === count;
   const flipAll = () => setFlipped(allFlipped ? new Set() : new Set(board.data.map((_, i) => i)));
@@ -106,7 +110,7 @@ export default function BoardPage({ year }: { year?: number }) {
             {count === 0 ? (
               <EmptyBoard canEdit={status === "open"} />
             ) : view === "collage" ? (
-              <CollageStudio board={board} onOpenCard={setOpenIndex} />
+              <CollageStudio board={board} year={shown.year} onOpenCard={setOpenIndex} />
             ) : (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {board.data.map((card, i) => (
@@ -117,6 +121,7 @@ export default function BoardPage({ year }: { year?: number }) {
                     flipped={flipped.has(i)}
                     onFlip={() => flipOne(i)}
                     onToggle={toggle}
+                    onEdit={canEditCards ? () => setEditIndex(i) : undefined}
                   />
                 ))}
               </div>
@@ -130,7 +135,24 @@ export default function BoardPage({ year }: { year?: number }) {
         index={openIndex ?? 0}
         onClose={() => setOpenIndex(null)}
         onToggle={toggle}
+        onEdit={
+          canEditCards
+            ? () => {
+                setEditIndex(openIndex);
+                setOpenIndex(null);
+              }
+            : undefined
+        }
       />
+      {canEditCards && editIndex !== null && board.data[editIndex] && (
+        <CardEditDialog
+          key={`${shown.year}:${editIndex}`}
+          year={shown.year}
+          index={editIndex}
+          card={board.data[editIndex]}
+          onClose={() => setEditIndex(null)}
+        />
+      )}
     </>
   );
 }

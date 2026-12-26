@@ -128,7 +128,7 @@ export default function ReminderSettings() {
             (!status
               ? "Checking…"
               : !on
-                ? "Get a nudge to write something down."
+                ? "Off."
                 : here
                   ? "On for this device."
                   : "On, but not on this device.")}

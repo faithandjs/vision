@@ -30,7 +30,6 @@ export default function TimelinePage({ year }: { year: number }) {
     <LogPage
       eyebrow="Timeline"
       title={`${year} so far`}
-      intro="What you did about your board, day by day."
       loading={loading || !user}
       actions={
         shown && (

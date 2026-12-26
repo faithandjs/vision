@@ -43,7 +43,6 @@ export default function HistoryPage() {
                 <li className="grid place-items-center rounded-3xl border-2 border-dashed border-line p-6 text-center">
                   <div>
                     <h2 className="font-display text-4xl">{planning}</h2>
-                    <p className="mt-1 text-sm text-muted">Not started yet.</p>
                     <Link href={`/edit/${planning}`} className="btn-accent mt-5">
                       <LuPlus size={15} /> Start your {planning} board
                     </Link>

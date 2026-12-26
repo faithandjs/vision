@@ -37,9 +37,6 @@ export default function AppearanceSettings() {
             );
           })}
         </div>
-        {mode === "system" && (
-          <p className="mt-2 text-xs text-muted">Follows your device. It&apos;s {resolved} right now.</p>
-        )}
       </section>
 
       <FontPicker label="Heading font" fonts={HEADING_FONTS} value={heading} onChange={setHeading} />
