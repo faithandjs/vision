@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LuHistory, LuLogOut, LuNotebookPen, LuPencil, LuSettings } from "react-icons/lu";
+import { LuCheck, LuHistory, LuLoaderCircle, LuLogOut, LuNotebookPen, LuPencil, LuSettings } from "react-icons/lu";
 import { useAuth } from "@/context/AuthProvider";
 import { useToast } from "@/context/ToastProvider";
 import { signOut } from "@/firebase/auth";
@@ -109,9 +109,9 @@ function UserMenu() {
         >
           <div className="flex items-center gap-3 px-3 py-2">
             <Avatar src={user.photoURL} name={name} className="size-10 shrink-0 text-sm" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{name}</p>
-              {user.displayName && user.email && <p className="truncate text-xs text-muted">{user.email}</p>}
+            <div className="min-w-0 flex-1">
+              <NameEditor name={user.displayName ?? ""} />
+              {user.email && <p className="truncate text-xs text-muted">{user.email}</p>}
             </div>
           </div>
           <div className="my-1 h-px bg-line" />
@@ -135,5 +135,61 @@ function UserMenu() {
         </div>
       )}
     </div>
+  );
+}
+
+/** The account's name, with a pencil to change it. */
+function NameEditor({ name }: { name: string }) {
+  const { updateUserProfile } = useAuth();
+  const toast = useToast();
+  // null while just showing the name
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  if (draft === null) {
+    return (
+      <div className="flex items-center gap-1">
+        <p className={"truncate text-sm font-medium " + (name ? "" : "text-muted")}>{name || "Add your name"}</p>
+        <button type="button" onClick={() => setDraft(name)} className="icon-btn size-7 shrink-0" aria-label="Edit name">
+          <LuPencil size={13} />
+        </button>
+      </div>
+    );
+  }
+
+  const next = draft.trim();
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!next || saving) return;
+    if (next === name) return setDraft(null);
+    setSaving(true);
+    try {
+      await updateUserProfile({ displayName: next });
+      setDraft(null);
+      toast("Name saved.");
+    } catch (err) {
+      console.error(err);
+      toast("Couldn't save your name. Try again.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className="mb-1 flex items-center gap-1">
+      <input
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        maxLength={60}
+        autoComplete="name"
+        placeholder="Your name"
+        aria-label="Your name"
+        className="input min-w-0 px-2.5 py-1.5"
+      />
+      <button type="submit" disabled={!next || saving} className="icon-btn size-8 shrink-0" aria-label="Save name">
+        {saving ? <LuLoaderCircle size={15} className="animate-spin" /> : <LuCheck size={16} />}
+      </button>
+    </form>
   );
 }

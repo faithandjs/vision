@@ -6,9 +6,13 @@ import {
   LuDownload,
   LuLoaderCircle,
   LuMonitor,
+  LuMoon,
+  LuRotateCcw,
   LuShuffle,
   LuSlidersHorizontal,
   LuSmartphone,
+  LuSun,
+  LuSunset,
   LuTablet,
   LuUndo2,
 } from "react-icons/lu";
@@ -19,7 +23,10 @@ import {
   COLLAGE_FORMATS,
   DEFAULT_COLLAGE_OPTIONS,
   LIMITS,
+  SIZE_LIMITS,
+  TONE_SCHEDULE,
   collageFileName,
+  collageSize,
   contains,
   loadCollageFonts,
   loadCollageImage,
@@ -29,11 +36,40 @@ import {
   type CollageFormat,
   type CollageLayout,
   type CollageOptions,
+  type CollageSize,
+  type CollageTone,
 } from "@/lib/collage";
+import { buildDynamicHeic, canEncodeHevc, encodeHevc } from "@/lib/heic";
 import type { Board } from "@/lib/types";
 
 const FORMAT_ICONS = { desktop: LuMonitor, phone: LuSmartphone, ipad: LuTablet } as const;
 const SWATCHES = ["#f1e8c7", "#ffffff", "#9ca764", "#e9d3c8", "#262a1a", "#111111"];
+const TONES: CollageTone[] = ["day", "evening", "night"];
+const TONE_OPTIONS: { value: CollageTone; label: string; Icon: typeof LuSun }[] = [
+  { value: "day", label: "Day", Icon: LuSun },
+  { value: "evening", label: "Evening", Icon: LuSunset },
+  { value: "night", label: "Night", Icon: LuMoon },
+];
+
+// iPads also say they're a Mac, but they have a touch screen.
+const isMac = () => /mac/i.test(navigator.platform) && navigator.maxTouchPoints === 0;
+
+const toPng = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The canvas gave no image."))), "image/png"),
+  );
+
+function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
 const NOT_SHUFFLED = { shuffle: 0 };
 
 /**
@@ -55,6 +91,7 @@ export default function CollageStudio({
   const layoutRef = useRef<CollageLayout | null>(null);
   const [stored, setStored] = usePersistentObject<CollageOptions>("vb-collage", DEFAULT_COLLAGE_OPTIONS);
   const o = useMemo(() => sanitizeCollageOptions(stored), [stored]);
+  const { w, h } = collageSize(o);
   const update = (patch: Partial<CollageOptions>) => setStored({ ...o, ...patch });
   // The arrangement is remembered per board. Counting up means Undo can step back through earlier ones.
   const [arrangement, setArrangement] = usePersistentObject(`vb-collage-shuffle:${year}`, NOT_SHUFFLED);
@@ -64,6 +101,10 @@ export default function CollageStudio({
   const [userExpanded, setUserExpanded] = useState<boolean | null>(null);
   const expanded = userExpanded ?? isWide;
   const [hovering, setHovering] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // Which look is on screen while Interactive is on. Starts on the one that differs most.
+  const [preview, setPreview] = useState<CollageTone>("night");
+  const tone = o.interactive ? preview : undefined;
 
   // Load fonts + images once per heading font and set of image URLs.
   const srcKey = [heading, ...board.data.map((c) => c.image.src)].join("\n");
@@ -89,8 +130,8 @@ export default function CollageStudio({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!ready || !canvas || !assets) return;
-    layoutRef.current = renderCollage(canvas, board, assets.images, o, assets.fonts, shuffle);
-  }, [ready, assets, board, o, shuffle]);
+    layoutRef.current = renderCollage(canvas, board, assets.images, o, assets.fonts, shuffle, tone);
+  }, [ready, assets, board, o, shuffle, tone]);
 
   const missing = ready ? assets!.images.filter((img, i) => !img && board.data[i]?.image.src).length : 0;
 
@@ -106,28 +147,80 @@ export default function CollageStudio({
     return layout.tiles.findIndex((t) => contains(t, x, y));
   };
 
-  const download = () => {
+  /** Draws one look off screen, for saving. */
+  const drawTone = (target: HTMLCanvasElement, tone: CollageTone, options = o) =>
+    renderCollage(target, board, assets!.images, options, assets!.fonts, shuffle, tone);
+
+  /** One file for the Mac that changes by itself through the day. */
+  const saveDynamic = async () => {
+    // The format needs even sides.
+    const even = { w: w - (w % 2), h: h - (h % 2) };
+    const options = { ...o, sizes: { ...o.sizes, [o.format]: even } };
+    const target = document.createElement("canvas");
+    const images = [];
+    for (const tone of TONES) {
+      drawTone(target, tone, options);
+      images.push(await encodeHevc(target));
+    }
+    const file = buildDynamicHeic(images, {
+      width: even.w,
+      height: even.h,
+      light: TONES.indexOf("day"),
+      dark: TONES.indexOf("night"),
+      schedule: TONE_SCHEDULE.map(({ tone, from }) => ({ picture: TONES.indexOf(tone), from })),
+    });
+    saveBlob(new Blob([file as BlobPart], { type: "image/heic" }), collageFileName(board.title, o.format, ".heic"));
+  };
+
+  /** Everywhere else: a day and a night picture. */
+  const savePair = async () => {
+    const files: File[] = [];
+    for (const tone of ["day", "night"] as const) {
+      const target = document.createElement("canvas");
+      drawTone(target, tone);
+      files.push(new File([await toPng(target)], collageFileName(board.title, o.format, `-${tone}.png`), { type: "image/png" }));
+    }
+    // On phones and tablets the share sheet can put both straight into Photos.
+    if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files })) {
+      try {
+        await navigator.share({ files });
+        return false;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return false;
+      }
+    }
+    files.forEach((f) => saveBlob(f, f.name));
+    return true;
+  };
+
+  const download = async () => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !assets) return;
+    setSaving(true);
     try {
-      canvas.toBlob((blob) => {
-        if (!blob) return toast("Couldn't create the image.", "error");
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = collageFileName(board.title, o.format);
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      if (!o.interactive) {
+        saveBlob(await toPng(canvas), collageFileName(board.title, o.format));
         toast("Collage downloaded.");
-      }, "image/png");
-    } catch {
+      } else if (o.format === "desktop" && isMac() && (await canEncodeHevc(w - (w % 2), h - (h % 2)))) {
+        await saveDynamic();
+        toast("Downloaded. Add it in System Settings, under Wallpaper.");
+      } else if (await savePair()) {
+        toast(
+          o.format === "desktop" && isMac()
+            ? "Day and night images downloaded. For one that changes by itself, use Chrome or Safari."
+            : "Day and night images downloaded.",
+        );
+      }
+    } catch (err) {
+      console.error(err);
       toast("Couldn't create the image.", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const { w, h } = COLLAGE_FORMATS[o.format];
+  const preset = COLLAGE_FORMATS[o.format];
+  const resize = (size: CollageSize) => update({ sizes: { ...o.sizes, [o.format]: size } });
   const hasCard = o.showTitle || (o.showTheme && !!board.theme);
 
   return (
@@ -184,6 +277,21 @@ export default function CollageStudio({
                 Icon: FORMAT_ICONS[f],
               }))}
             />
+            <div role="group" aria-label="Dimensions in pixels" className="flex items-center gap-1.5 text-sm text-muted">
+              <SizeInput key={`${o.format}-w`} label="Width" value={w} onChange={(w) => resize({ w, h })} />
+              ×
+              <SizeInput key={`${o.format}-h`} label="Height" value={h} onChange={(h) => resize({ w, h })} />
+              {(w !== preset.w || h !== preset.h) && (
+                <button
+                  onClick={() => resize({ w: preset.w, h: preset.h })}
+                  className="icon-btn size-8"
+                  aria-label={`Reset to ${preset.w} × ${preset.h}`}
+                  title={`Reset to ${preset.w} × ${preset.h}`}
+                >
+                  <LuRotateCcw size={14} />
+                </button>
+              )}
+            </div>
             <Divider />
             <div role="group" aria-label="Show on image" className="flex flex-wrap gap-1.5">
               <Chip pressed={o.showTitle} onClick={() => update({ showTitle: !o.showTitle })}>
@@ -202,6 +310,15 @@ export default function CollageStudio({
               <Chip pressed={o.borders} onClick={() => update({ borders: !o.borders })}>
                 Borders
               </Chip>
+            </div>
+            <Divider />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Chip pressed={o.interactive} onClick={() => update({ interactive: !o.interactive })}>
+                Interactive
+              </Chip>
+              {o.interactive && (
+                <Segmented label="Preview" value={preview} onChange={setPreview} options={TONE_OPTIONS} />
+              )}
             </div>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {shuffle > 0 && (
@@ -230,11 +347,8 @@ export default function CollageStudio({
                 Style
                 <LuChevronDown size={14} className={"transition " + (expanded ? "" : "rotate-180")} />
               </button>
-              <button onClick={download} disabled={!ready} className="btn-accent">
-                <LuDownload size={15} /> Download
-                <span className="hidden text-xs opacity-70 lg:inline">
-                  {w}×{h}
-                </span>
+              <button onClick={download} disabled={!ready || saving} className="btn-accent">
+                {saving ? <LuLoaderCircle size={15} className="animate-spin" /> : <LuDownload size={15} />} Download
               </button>
             </div>
           </div>
@@ -288,6 +402,34 @@ function useMediaQuery(query: string) {
     },
     () => window.matchMedia(query).matches,
     () => false,
+  );
+}
+
+/** One side of the image. Applies as you type once it's in range; leaving the box pulls it into range. */
+function SizeInput({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const { min, max } = SIZE_LIMITS;
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      aria-label={label}
+      title={`${label}, ${min} to ${max}`}
+      min={min}
+      max={max}
+      value={typed ?? value}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        const n = Number(e.target.value);
+        if (Number.isInteger(n) && n >= min && n <= max) onChange(n);
+      }}
+      onBlur={() => {
+        if (typed) onChange(Math.min(max, Math.max(min, Math.round(Number(typed)))));
+        setTyped(null);
+      }}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+      className="input w-20 px-2 py-1.5 text-center tabular-nums"
+    />
   );
 }
 

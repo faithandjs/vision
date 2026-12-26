@@ -8,8 +8,32 @@ export const COLLAGE_FORMATS: Record<CollageFormat, { w: number; h: number; labe
   ipad: { w: 2048, h: 2732, label: "iPad" },
 };
 
+export interface CollageSize {
+  w: number;
+  h: number;
+}
+
+/** Allowed width and height in px. 4096 × 4096 is the largest canvas iPhones and iPads can draw. */
+export const SIZE_LIMITS = { min: 300, max: 4096 };
+
+/** How an interactive wallpaper looks at different times. */
+export type CollageTone = "day" | "evening" | "night";
+
+/** When each look starts, as a fraction of the day. Evening light doubles as sunrise. */
+export const TONE_SCHEDULE: { tone: CollageTone; from: number }[] = [
+  { tone: "night", from: 0 },
+  { tone: "evening", from: 6 / 24 },
+  { tone: "day", from: 8 / 24 },
+  { tone: "evening", from: 18 / 24 },
+  { tone: "night", from: 20 / 24 },
+];
+
 export interface CollageOptions {
   format: CollageFormat;
+  /** Dimensions the user changed; the other formats keep their defaults. */
+  sizes: Partial<Record<CollageFormat, CollageSize>>;
+  /** Changes with the time of day once it's a wallpaper. */
+  interactive: boolean;
   showTitle: boolean;
   showTheme: boolean;
   showLabels: boolean;
@@ -26,6 +50,8 @@ export interface CollageOptions {
 
 export const DEFAULT_COLLAGE_OPTIONS: CollageOptions = {
   format: "desktop",
+  sizes: {},
+  interactive: false,
   showTitle: true,
   showTheme: true,
   showLabels: true,
@@ -48,11 +74,27 @@ const clamp = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
 
+const isSide = (v: unknown) => Number.isInteger(v) && (v as number) >= SIZE_LIMITS.min && (v as number) <= SIZE_LIMITS.max;
+
+function sanitizeSizes(raw: unknown): CollageOptions["sizes"] {
+  const sizes: CollageOptions["sizes"] = {};
+  for (const f of Object.keys(COLLAGE_FORMATS) as CollageFormat[]) {
+    const s = (raw as CollageOptions["sizes"] | null | undefined)?.[f];
+    if (s && isSide(s.w) && isSide(s.h)) sizes[f] = { w: s.w, h: s.h };
+  }
+  return sizes;
+}
+
+/** The image's dimensions: the user's own for this format, or its default. */
+export const collageSize = (o: CollageOptions): CollageSize => o.sizes[o.format] ?? COLLAGE_FORMATS[o.format];
+
 /** Stored options come from localStorage, so treat them as untrusted. */
 export function sanitizeCollageOptions(o: Partial<CollageOptions>): CollageOptions {
   const d = DEFAULT_COLLAGE_OPTIONS;
   return {
     format: o.format && o.format in COLLAGE_FORMATS ? o.format : d.format,
+    sizes: sanitizeSizes(o.sizes),
+    interactive: bool(o.interactive, d.interactive),
     showTitle: bool(o.showTitle, d.showTitle),
     showTheme: bool(o.showTheme, d.showTheme),
     showLabels: bool(o.showLabels, d.showLabels),
@@ -221,6 +263,18 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return lines;
 }
 
+/** Lights the finished picture for a time of day: a little brighter by day, a sheer black cover later on. */
+function applyTone(ctx: CanvasRenderingContext2D, tone: CollageTone, W: number, H: number) {
+  ctx.save();
+  if (tone === "day") {
+    // A blend mode, because Safari has no canvas filters.
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = "rgba(255,250,235,0.3)";
+  } else ctx.fillStyle = tone === "evening" ? "rgba(0,0,0,0.12)" : "rgba(0,0,0,0.38)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
 // ---------- render ----------
 
 /** Draws the collage and returns where everything landed (for click hit-testing). */
@@ -232,8 +286,9 @@ export function renderCollage(
   fonts: CollageFonts,
   /** Which arrangement to draw; 0 keeps the board's order. */
   shuffle = 0,
+  tone?: CollageTone,
 ): CollageLayout {
-  const { w: W, h: H } = COLLAGE_FORMATS[o.format];
+  const { w: W, h: H } = collageSize(o);
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
   const ctx = canvas.getContext("2d")!;
@@ -254,7 +309,9 @@ export function renderCollage(
   let titleLines: string[] = [];
   let themeLines: string[] = [];
   const s = (o.cardSize / 100) * unit;
-  const plaqueW = (o.format === "desktop" ? W * 0.42 : W * 0.78) * (o.cardSize / 100);
+  // The title card takes 78% of the width on tall images, easing down to 42% on 16:9 and wider.
+  const wide = Math.min(1, Math.max(0, (W / H - 0.75) / (16 / 9 - 0.75)));
+  const plaqueW = W * (0.78 - 0.36 * wide) * (o.cardSize / 100);
   const innerW = plaqueW - 110 * s;
   let titleSize = 110 * s;
   const themeSize = 36 * s;
@@ -399,11 +456,13 @@ export function renderCollage(
     ctx.restore();
   }
 
+  if (tone) applyTone(ctx, tone, W, H);
+
   return { tiles, plaque };
 }
 
-export const collageFileName = (title: string, format: CollageFormat) =>
+export const collageFileName = (title: string, format: CollageFormat, ending = ".png") =>
   `${(title || "vision board")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")}-${format}.png`;
+    .replace(/^-|-$/g, "")}-${format}${ending}`;
